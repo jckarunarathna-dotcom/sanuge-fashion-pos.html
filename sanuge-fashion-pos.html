@@ -1,0 +1,1694 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sanuge Fashion — POS & ERP</title>
+  <style>
+    :root {
+      --pink: #c2185b;
+      --pink-dark: #880e4f;
+      --pink-soft: #fce4ec;
+      --bg: #fff8fb;
+      --card: #ffffff;
+      --border: #f0c4d6;
+      --text: #222;
+      --muted: #666;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); }
+    header {
+      background: linear-gradient(135deg, var(--pink-dark), var(--pink));
+      color: #fff; padding: 12px 16px; display: flex; flex-wrap: wrap;
+      justify-content: space-between; align-items: center; gap: 10px;
+    }
+    header h1 { margin: 0; font-size: 1.2rem; }
+    nav {
+      display: flex; overflow-x: auto; gap: 6px; padding: 10px 14px; align-items: center;
+      background: #fff; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 20;
+      -webkit-overflow-scrolling: touch;
+    }
+    nav button {
+      border: 1px solid var(--border); background: var(--pink-soft); color: var(--pink-dark);
+      padding: 9px 13px; border-radius: 8px; cursor: pointer; font-weight: 700; white-space: nowrap;
+      touch-action: manipulation;
+    }
+    nav button.active { background: var(--pink); color: #fff; border-color: var(--pink); }
+    nav button.back-btn { background: #fff; border-color: var(--pink); }
+    nav button.back-btn:disabled { opacity: .45; cursor: not-allowed; }
+    main { max-width: 1160px; margin: 14px auto; padding: 0 12px 56px; }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+      padding: 14px; margin-bottom: 14px; box-shadow: 0 2px 8px rgba(194,24,91,.05);
+      overflow-x: auto;
+    }
+    h2, h3 { margin: 0 0 10px; color: var(--pink-dark); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 10px; }
+    .ratio-box {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(78px, 1fr)); gap: 8px;
+      background: var(--pink-soft); border: 1px solid var(--border); padding: 10px; border-radius: 10px; margin: 10px 0;
+    }
+    .ratio-box label { text-align: center; font-size: .8rem; color: var(--pink-dark); }
+    .ratio-box input { text-align: center; font-weight: 700; padding: 6px; }
+    label { display: flex; flex-direction: column; font-size: .83rem; font-weight: 600; gap: 4px; }
+    input, select, textarea { padding: 8px 10px; border: 1px solid #d9b3c4; border-radius: 8px; font-size: .92rem; width: 100%; }
+    .row-checks { display: flex; flex-wrap: wrap; gap: 12px; margin: 10px 0; }
+    .row-checks label { flex-direction: row; align-items: center; font-weight: 500; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    button.btn {
+      background: var(--pink); color: #fff; border: none; padding: 9px 13px;
+      border-radius: 8px; cursor: pointer; font-weight: 600; font-size: .88rem;
+    }
+    button.btn.secondary { background: var(--pink-soft); color: var(--pink-dark); border: 1px solid var(--border); }
+    button.btn.danger { background: #b71c1c; color: #fff; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: .85rem; min-width: 520px; }
+    th, td { border: 1px solid var(--border); padding: 7px 8px; text-align: left; }
+    th { background: var(--pink-soft); color: var(--pink-dark); }
+    .inv-link { color: var(--pink-dark); font-weight: 700; text-decoration: underline; cursor: pointer; background: none; border: none; padding: 0; }
+    .kpi { display: flex; flex-wrap: wrap; gap: 10px; margin: 10px 0; }
+    .kpi div { background: var(--pink-soft); border: 1px solid var(--border); padding: 8px 12px; border-radius: 8px; font-weight: 700; color: var(--pink-dark); }
+    .letterhead { border-bottom: 3px solid var(--pink); padding-bottom: 8px; margin-bottom: 12px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .letterhead img { max-height: 54px; max-width: 240px; object-fit: contain; }
+    .bill-footer { margin-top: 18px; text-align: center; font-size: 1.25rem; font-weight: 800; color: var(--pink-dark); border-top: 2px solid var(--border); padding-top: 10px; }
+    .subtabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+    .subtabs button { padding: 7px 11px; border-radius: 6px; border: 1px solid var(--border); background: #fff; cursor: pointer; font-weight: 600; }
+    .subtabs button.active { background: var(--pink-dark); color: #fff; }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,.48); display: none; align-items: center; justify-content: center; z-index: 60; padding: 14px; }
+    .modal-backdrop.open { display: flex; }
+    .modal { background: #fff; border-radius: 12px; padding: 18px; width: 100%; max-width: 390px; border: 2px solid var(--pink); }
+    .sale-line { display: grid; grid-template-columns: 2fr .8fr 1fr 1fr auto; gap: 6px; margin-bottom: 6px; align-items: center; }
+    .sale-style-print { display: none; font-weight: 700; padding: 6px 4px; }
+    .toast {
+      position: fixed; bottom: 18px; right: 18px; background: var(--pink-dark); color: #fff;
+      padding: 10px 16px; border-radius: 10px; font-weight: 700; z-index: 80; display: none;
+      box-shadow: 0 6px 18px rgba(0,0,0,.22);
+    }
+    .err { color: #b71c1c; font-size: .82rem; margin-top: 6px; }
+    .print-page-break { page-break-after: always; break-after: page; }
+    #gpPrintSheet, #printBar { display: none; }
+    #printBar {
+      position: sticky; top: 0; z-index: 90; background: #fff; border-bottom: 2px solid var(--pink);
+      padding: 10px 14px; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+    }
+    body.sale-loaded-only #bill-sale .subtabs,
+    body.sale-loaded-only #tblSavedSaleBills,
+    body.sale-loaded-only #tblSavedSaleBills + h3,
+    body.sale-loaded-only .sale-chart-section { display: none !important; }
+    @media print {
+      nav, #printBar, .no-print, .actions, .subtabs, .modal-backdrop, .toast, .hide-on-print, .sale-chart-section, .sale-style-select { display: none !important; }
+      .sale-style-print { display: block !important; }
+      body { background: #fff; }
+      .card { border: none; box-shadow: none; }
+      body.print-gp-only main > section { display: none !important; }
+      body.print-gp-only #gpPrintSheet { display: block !important; }
+      body.print-stock-only main > section:not(#t4) { display: none !important; }
+      input.srv-rate-inp { border: none; background: transparent; padding: 0; width: 70px; font-weight: 600; }
+    }
+  </style>
+</head>
+<body>
+  <div id="printBar">
+    <strong>Print / PDF Preview</strong>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button class="btn" type="button" onclick="window.print()">Print / Save PDF</button>
+      <button class="btn secondary" type="button" onclick="saveCurrentPreviewAsFile()">Save As (Memory)</button>
+      <button class="btn secondary" type="button" onclick="exitPrintPreview()">← Back</button>
+    </div>
+  </div>
+
+  <header>
+    <div>
+      <h1>Sanuge Fashion</h1>
+      <div id="headerMeta" style="font-size:.82rem;opacity:.92;">Address pending | Contact pending</div>
+    </div>
+    <div class="no-print" style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button class="btn secondary" type="button" onclick="exportBackup()">Export JSON</button>
+      <label class="btn secondary" style="margin:0;cursor:pointer;">Import JSON <input type="file" accept=".json" hidden onchange="importBackup(event)" /></label>
+    </div>
+  </header>
+
+  <nav id="tabs">
+    <button class="back-btn" id="btnBack" type="button" onclick="goBack()" disabled>← Back</button>
+    <button class="active" type="button" data-tab="t1">1. Home</button>
+    <button type="button" data-tab="t2">2. Fabric</button>
+    <button type="button" data-tab="t3">3. Cutting</button>
+    <button type="button" data-tab="t4">4. Stock</button>
+    <button type="button" data-tab="t5">5. Create Bill</button>
+    <button type="button" data-tab="t6">6. Reports 🔒</button>
+    <button type="button" data-tab="t7">7. Settings</button>
+  </nav>
+
+  <main>
+    <div id="gpPrintSheet" class="card"></div>
+
+    <!-- 1. HOME -->
+    <section id="t1" class="panel active">
+      <div class="card">
+        <h2>1. Home — Customer Registration</h2>
+        <div class="grid">
+          <label>Name <input id="cName" placeholder="Customer / Line Name" /></label>
+          <label>Address <input id="cAddr" /></label>
+          <label>Contact <input id="cPhone" /></label>
+          <label>Opening Balance (+ / -) <input id="cBal" type="number" step="0.01" value="0" /></label>
+        </div>
+        <div class="row-checks">
+          <label><input type="checkbox" class="cCat" value="FAB" /> Fabric Supplier (FAB)</label>
+          <label><input type="checkbox" class="cCat" value="SEW" /> Sewing Line (SEW)</label>
+          <label><input type="checkbox" class="cCat" value="SC" /> Sale Customer (SC)</label>
+          <label><input type="checkbox" class="cCat" value="SER" /> Service Line (SER)</label>
+          <label><input type="checkbox" class="cCat" value="PACK" /> Service Line Pack (PACK)</label>
+        </div>
+        <div class="actions"><button class="btn primary-action" type="button" onclick="addCustomer()">Save Customer</button></div>
+        <table id="tblCustomers"><thead><tr><th style="width:42px;"></th><th>Code</th></tr></thead><tbody></tbody></table>
+      </div>
+    </section>
+
+    <!-- 2. FABRIC -->
+    <section id="t2" class="panel">
+      <div class="card">
+        <h2>2. Fabric Module</h2>
+        <div class="subtabs">
+          <button class="active" type="button" data-sub="fab-add" onclick="showSub('fab','add',this)">Add Fabric</button>
+          <button type="button" data-sub="fab-pay" onclick="showSub('fab','pay',this)">Payment Slip</button>
+          <button type="button" data-sub="fab-ret" onclick="showSub('fab','ret',this)">Return Fabric</button>
+        </div>
+        <div id="fab-add">
+          <div class="grid">
+            <label>Supplier Name (FAB+SC) <select id="fSupSel" onchange="onFabSupChange()"></select></label>
+            <label>Fabric Name <input id="fName" list="dlFab" /></label>
+            <label>Qty <input id="fQty" type="number" step="0.01" /></label>
+            <label>Unit <select id="fUnit"><option>Yard</option><option>Meter</option><option>KG</option></select></label>
+            <label>Unit Price <input id="fPrice" type="number" step="0.01" /></label>
+            <label>Current Balance <input id="fOpenBal" type="text" readonly /></label>
+          </div>
+          <div class="actions">
+            <button class="btn primary-action" type="button" onclick="addFabric()">Save</button>
+            <button class="btn secondary" type="button" onclick="editLastFabric()">Edit</button>
+            <button class="btn secondary" type="button" onclick="deleteLastFabric()">Delete (PIN)</button>
+          </div>
+          <h3 style="margin-top:16px;">Fabric Stock</h3>
+          <table id="tblFabStock"><thead><tr><th>Date</th><th>Supplier</th><th>Fabric</th><th>Qty</th><th>Unit</th><th>Price</th><th>Action</th></tr></thead><tbody></tbody></table>
+        </div>
+        <div id="fab-pay" style="display:none;">
+          <div class="letterhead">
+            <img class="brand-logo" alt="Sanugi Fashion Logo" />
+            <div><strong id="slipAddr"></strong><div id="slipPhone" style="font-size:.85rem;color:var(--muted);"></div></div>
+          </div>
+          <div class="grid">
+            <label>Payment Slip No <input id="pSlipNo" readonly /></label>
+            <label>Supplier <select id="pSupSel" onchange="onPaySupChange()"></select></label>
+            <label>Date <input type="date" id="pDate" /></label>
+            <label>Current Balance <input id="pCurBal" type="text" readonly /></label>
+            <label>Cash Payment <input id="pCash" type="number" step="0.01" value="0" oninput="calcSlip()" /></label>
+          </div>
+          <h3 style="margin-top:10px;">Cheques (Max 10)</h3>
+          <div id="fabChequeRows" class="grid"></div>
+          <div class="actions"><button class="btn secondary" type="button" onclick="addFabCheque()">+ Add Cheque</button></div>
+          <div class="kpi"><div id="fabSlipTotal">Total Paid: 0.00</div><div id="fabSlipBal">Balance After: 0.00</div></div>
+          <div class="actions">
+            <button class="btn primary-action" type="button" onclick="saveFabSlip()">Save Payment</button>
+            <button class="btn secondary" type="button" onclick="editFabSlip()">Edit</button>
+            <button class="btn secondary" type="button" onclick="deleteFabSlip()">Delete Last (PIN)</button>
+            <button class="btn secondary" type="button" onclick="printSelectedFabSlip()">Print Selected Slip (PDF)</button>
+            <button class="btn secondary" type="button" onclick="saveSelectedFabSlipAsFile()">Save As (Memory)</button>
+            <button class="btn" type="button" onclick="sendSelectedFabSlip()">Send Selected Slip (PDF)</button>
+          </div>
+          <h3 style="margin-top:16px;" class="hide-on-print">Saved Fabric Payment Slips Chart</h3>
+          <table id="tblFabSlips" class="hide-on-print">
+            <thead>
+              <tr><th>Tick</th><th>Slip No</th><th>Date</th><th>Supplier</th><th>Cash</th><th>Cheque</th><th>Total Paid</th><th>Action</th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+          <div class="bill-footer">Thank you for doing business with us</div>
+        </div>
+        <div id="fab-ret" style="display:none;">
+          <div class="grid">
+            <label>Supplier <select id="rSupSel"></select></label>
+            <label>Fabric (From Stock) <select id="rFabSel" onchange="onRetFabChange()"></select></label>
+            <label>Unit Price <input id="rPrice" type="number" step="0.01" readonly /></label>
+            <label>Qty <input id="rQty" type="number" step="0.01" /></label>
+            <label>Unit <select id="rUnit"><option>Yard</option><option>Meter</option><option>KG</option></select></label>
+          </div>
+          <div class="actions">
+            <button class="btn primary-action" type="button" onclick="addFabReturn()">Save Return</button>
+            <button class="btn secondary" type="button" onclick="printSelectedFabReturnSlip()">Print Return Slip (PDF)</button>
+            <button class="btn secondary" type="button" onclick="saveSelectedFabReturnAsFile()">Save As (Memory)</button>
+            <button class="btn" type="button" onclick="sendSelectedFabReturnSlip()">Send Return Slip (PDF)</button>
+          </div>
+          <table id="tblFabRet"><thead><tr><th class="hide-on-print">Tick</th><th>Return No</th><th>Date</th><th>Supplier</th><th>Fabric</th><th>Qty</th><th>Unit</th><th>Value</th></tr></thead><tbody></tbody></table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. CUTTING -->
+    <section id="t3" class="panel">
+      <div class="card">
+        <h2>3. Operation — Cutting</h2>
+        <div class="subtabs">
+          <button class="active" type="button" data-sub="cut-add" onclick="showSub('cut','add',this)">Add Cut</button>
+          <button type="button" data-sub="cut-gp" onclick="showSub('cut','gp',this)">Gate Pass</button>
+          <button type="button" data-sub="cut-in" onclick="showSub('cut','in',this)">In Recording</button>
+        </div>
+        <div id="cut-add">
+          <div class="grid">
+            <label>Style No <input id="cutStyle" placeholder="1024ABC-RE1" /></label>
+            <label>Fabric <select id="cutFabSel" onchange="onCutFabChange()"></select></label>
+            <label>Layers <input id="cutLayers" type="number" value="1" min="0" oninput="calcSizeRatio();calcMarkerUse()" /></label>
+            <label>Marker Yard <input id="cutYard" type="number" step="0.01" value="0" oninput="calcMarkerUse()" /></label>
+            <label>Marker Inch <input id="cutInch" type="number" step="0.01" value="0" oninput="calcMarkerUse()" /></label>
+            <label>Marker Length (Yds) <input id="cutMarkerLen" type="number" step="0.001" readonly /></label>
+            <label>Balance Fabric Qty <input id="cutBalQty" type="number" step="0.01" value="0" oninput="calcMarkerUse()" /></label>
+            <label>Balance Unit <select id="cutBalUnit"><option>Yard</option><option>Meter</option><option>KG</option></select></label>
+            <label>Cutter <input id="cutCutter" /></label>
+            <label>Marker Maker <input id="cutMarker" /></label>
+            <label>User <input id="cutUser" placeholder="Operator name" /></label>
+          </div>
+
+          <h3 style="margin-top:12px;">Size Ratio Builder (XXS – 3XL)</h3>
+          <div class="ratio-box" id="sizeRatioInputs">
+            <label>XXS <input type="number" min="0" value="0" data-size="XXS" oninput="calcSizeRatio()" /></label>
+            <label>XS <input type="number" min="0" value="0" data-size="XS" oninput="calcSizeRatio()" /></label>
+            <label>S <input type="number" min="0" value="0" data-size="S" oninput="calcSizeRatio()" /></label>
+            <label>M <input type="number" min="0" value="0" data-size="M" oninput="calcSizeRatio()" /></label>
+            <label>L <input type="number" min="0" value="0" data-size="L" oninput="calcSizeRatio()" /></label>
+            <label>XL <input type="number" min="0" value="0" data-size="XL" oninput="calcSizeRatio()" /></label>
+            <label>2XL <input type="number" min="0" value="0" data-size="2XL" oninput="calcSizeRatio()" /></label>
+            <label>3XL <input type="number" min="0" value="0" data-size="3XL" oninput="calcSizeRatio()" /></label>
+          </div>
+
+          <div class="grid">
+            <label>Size Ratio Summary <input id="cutRatio" readonly placeholder="ex: M-2, L-2, XL-2" /></label>
+            <label>Ratio Total (pcs/layer) <input id="cutRatioTotal" type="number" value="0" readonly /></label>
+            <label>Cut Qty (Ratio × Layers) <input id="cutQty" type="number" value="0" /></label>
+          </div>
+
+          <div class="kpi"><div id="cutUsePreview">Use Fabric: 0.00</div></div>
+          <div class="actions">
+            <button class="btn primary-action" type="button" onclick="saveCut()">Save</button>
+            <button class="btn secondary" type="button" onclick="editLastCut()">Edit</button>
+            <button class="btn secondary" type="button" onclick="deleteLastCut()">Delete (PIN)</button>
+          </div>
+          <table id="tblCuts"><thead><tr><th>Cut No</th><th>User</th><th>Date</th><th>Style</th><th>Ratio</th><th>Fabric</th><th>Cutter</th><th>Marker</th><th>Qty</th><th>Use Fabric</th><th>Action</th></tr></thead><tbody></tbody></table>
+        </div>
+        <div id="cut-gp" style="display:none;">
+          <div id="gpEditBanner" style="display:none;background:#fce4ec;border:1px solid var(--pink);padding:8px 12px;border-radius:8px;margin-bottom:10px;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+            <span id="gpEditText" style="font-weight:700;color:var(--pink-dark);"></span>
+            <button class="btn secondary" type="button" onclick="cancelGpEdit()">Cancel Edit</button>
+          </div>
+          <div class="grid">
+            <label>Line Name <select id="gpLineSel"></select></label>
+            <label>Available Style <select id="gpStyleSel" onchange="showGpAvail()"></select></label>
+            <label>Size <input id="gpSize" /></label>
+            <label>Cut Qty <input id="gpQty" type="number" value="0" /></label>
+            <label>Price <input id="gpPrice" type="number" step="0.01" value="0" /></label>
+            <label>User Name <input id="gpUser" /></label>
+            <label>Remarks <input id="gpRem" /></label>
+          </div>
+          <div id="gpAvailNote" style="font-size:.85rem;color:var(--pink-dark);margin-top:6px;"></div>
+          <div class="actions">
+            <button class="btn primary-action" type="button" id="btnSaveGP" onclick="saveGP()">Save</button>
+            <button class="btn secondary" type="button" onclick="editLastGP()">Edit Last</button>
+            <button class="btn secondary" type="button" onclick="deleteLastGP()">Delete (PIN)</button>
+          </div>
+          <div class="actions" style="margin-top:10px;">
+            <button class="btn secondary" type="button" onclick="printSelectedGP()">Print PDF</button>
+            <button class="btn secondary" type="button" onclick="saveSelectedGPAsFile()">Save As (Memory)</button>
+            <button class="btn" type="button" onclick="sendSelectedGP()">Send PDF</button>
+          </div>
+          <table id="tblGP"><thead><tr><th class="hide-on-print">Tick</th><th>GP No</th><th>Date</th><th>User</th><th>Line</th><th>Style</th><th>Size</th><th>Qty</th><th>Price</th><th>Remarks</th><th class="hide-on-print">Action</th></tr></thead><tbody></tbody></table>
+        </div>
+        <div id="cut-in" style="display:none;">
+          <div class="grid">
+            <label>Style + Gate Pass <select id="inStyleGpSel" onchange="onInStyleChange()"></select></label>
+            <label>Line Name <input id="inLine" readonly /></label>
+            <label>In Qty <input id="inQty" type="number" value="0" /></label>
+            <label>Remarks <input id="inRem" /></label>
+          </div>
+          <div class="actions"><button class="btn primary-action" type="button" onclick="saveInRec()">Save</button></div>
+          <table id="tblIn"><thead><tr><th>Date</th><th>GP No</th><th>Style</th><th>Line</th><th>In Qty</th><th>Remarks</th><th>Action</th></tr></thead><tbody></tbody></table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. STOCK -->
+    <section id="t4" class="panel">
+      <div class="card">
+        <h2>4. Stock</h2>
+        <div class="grid">
+          <label>Style No <input id="stStyle" /></label>
+          <label>Qty <input id="stQty" type="number" value="0" /></label>
+        </div>
+        <div class="actions">
+          <button class="btn primary-action" type="button" onclick="addOpenStock()">Add Open Stock</button>
+          <button class="btn secondary" type="button" onclick="openAvailableStock()">Open Available Stock 🔒</button>
+        </div>
+        <div class="kpi"><div id="stTotalVal">Total Production Value: 0.00</div></div>
+
+        <div id="stockOwnerBar" style="display:none;margin-top:12px;padding:10px;background:var(--pink-soft);border-radius:10px;">
+          <div class="grid">
+            <label>Style No (Pending Price In) <select id="stPriceStyleSel"></select></label>
+            <label>Price In <input id="stPriceIn" type="number" step="0.01" /></label>
+          </div>
+          <div class="actions">
+            <button class="btn primary-action" type="button" onclick="saveStockPriceIn()">Save Price In</button>
+            <button class="btn secondary" type="button" onclick="printStock30()">Print PDF (30 / Page)</button>
+            <button class="btn secondary" type="button" onclick="saveAsSectionFile('stockPrintPages', 'Sanuge-Stock')">Save As (Memory)</button>
+            <button class="btn secondary" type="button" onclick="lockStockChart()">Chart Lock 🔒</button>
+          </div>
+        </div>
+
+        <div id="stockPrintPages">
+          <table id="tblStock"><thead><tr><th>Style No</th><th>In Date</th><th>Qty</th><th>Price In</th><th>Production Value</th><th>Stock Status</th><th>Action</th></tr></thead><tbody></tbody></table>
+        </div>
+      </div>
+      <div class="card" id="availStockCard" style="display:none;">
+        <h3>Available Stock (Entry Order — Owner Only)</h3>
+        <table id="tblAvailStock"><thead><tr><th>#</th><th>Source</th><th>Style No</th><th>Date</th><th>Qty</th><th>Status</th></tr></thead><tbody></tbody></table>
+      </div>
+    </section>
+
+    <!-- 5. CREATE BILL -->
+    <section id="t5" class="panel">
+      <div class="card">
+        <div class="letterhead">
+          <img class="brand-logo" alt="Sanugi Fashion Logo" />
+          <div><strong id="billAddr"></strong><div id="billPhone" style="font-size:.85rem;color:var(--muted);"></div></div>
+        </div>
+        <div class="subtabs">
+          <button class="active" type="button" data-sub="bill-srv" onclick="showSub('bill','srv',this)">Service Bill</button>
+          <button type="button" data-sub="bill-sale" onclick="showSub('bill','sale',this)">Sale Bill</button>
+          <button type="button" data-sub="bill-ret" onclick="showSub('bill','ret',this)">In Return</button>
+          <button type="button" data-sub="bill-pay" onclick="showSub('bill','pay',this)">In Payment</button>
+        </div>
+
+        <div id="bill-srv">
+          <div class="grid">
+            <label>From <input type="date" id="srvFrom" onchange="loadSrvBill()" /></label>
+            <label>To <input type="date" id="srvTo" onchange="loadSrvBill()" /></label>
+            <label>Line Name <select id="srvLineSel" onchange="loadSrvBill()"></select></label>
+            <label>Deduction <input id="srvDed" type="number" step="0.01" value="0" oninput="recalcSrvBillTotals()" /></label>
+            <label>Advance <input id="srvAdv" type="number" step="0.01" value="0" oninput="recalcSrvBillTotals()" /></label>
+            <label>Other <input id="srvOth" type="number" step="0.01" value="0" oninput="recalcSrvBillTotals()" /></label>
+          </div>
+          <div id="srvLineMeta" style="margin-top:8px;font-size:.86rem;color:var(--pink-dark);font-weight:600;"></div>
+          <table id="tblSrv"><thead><tr><th>Style</th><th>Out Date</th><th>Qty</th><th>In Date</th><th>In Qty</th><th>Rate</th><th>Value</th></tr></thead><tbody></tbody></table>
+          <div id="srvNotes" style="background:var(--pink-soft);padding:8px 10px;border-radius:8px;margin-top:8px;font-size:.86rem;"></div>
+          <label style="margin-top:8px;">Bill Remarks <textarea id="srvRemarks" rows="2"></textarea></label>
+          <div class="kpi"><div id="srvDue">Total Due: 0.00</div></div>
+          <div class="actions">
+            <button class="btn primary-action" type="button" onclick="saveSrvBill()">Save</button>
+            <button class="btn secondary" type="button" onclick="askPin(()=>toast('Edit unlocked'))">Edit</button>
+            <button class="btn secondary" type="button" onclick="askPin(()=>toast('Delete unlocked'))">Delete</button>
+            <button class="btn secondary" type="button" onclick="openPrintPreview()">Print PDF</button>
+            <button class="btn secondary" type="button" onclick="saveAsSectionFile('bill-srv', 'Sanuge-Service-Bill')">Save As (Memory)</button>
+            <button class="btn" type="button" onclick="sendPDFWithWA('SRV', `Service Bill - ${$('srvLineSel').value} - ${$('srvDue').textContent}`)">Send PDF</button>
+          </div>
+          <div class="bill-footer">Thank you for doing business with us</div>
+
+          <h3 style="margin-top:18px;">Saved Service Bills Chart</h3>
+          <table id="tblSavedSrvBills"><thead><tr><th>#</th><th>Date</th><th>Line</th><th>Total Due</th><th>Remarks</th><th>Action</th></tr></thead><tbody></tbody></table>
+        </div>
+
+        <div id="bill-sale" style="display:none;">
+          <div id="saleLoadedBanner" style="display:none;background:#fff3e0;border:1px solid #ffb74d;padding:8px 12px;border-radius:8px;margin-bottom:10px;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+            <span id="saleLoadedText" style="font-weight:700;color:#880e4f;"></span>
+            <button class="btn secondary" type="button" onclick="backToSavedSaleReport()">← Back to Saved Sale Bill Report</button>
+          </div>
+          <div class="grid">
+            <label>Sale Customer <select id="saleCustSel" onchange="updateSaleBalView()"></select></label>
+            <label>Invoice No <input id="saleInv" readonly /></label>
+            <label>Date <input type="date" id="saleDate" /></label>
+            <label>Pay Cash <input id="saleCash" type="number" value="0" oninput="calcSale()" /></label>
+          </div>
+          <div style="display:grid;grid-template-columns:2fr .8fr 1fr 1fr auto;gap:6px;margin-top:10px;font-size:.8rem;font-weight:700;color:var(--pink-dark);padding:0 2px;">
+            <div>Style No</div><div>Qty</div><div>Price</div><div>Value</div><div class="sale-chart-section"></div>
+          </div>
+          <div id="saleLines" style="margin-top:4px;"></div>
+          <div class="actions sale-chart-section"><button class="btn secondary" type="button" onclick="addSaleLine()">+ Add Style (Max 20)</button></div>
+          <div class="kpi">
+            <div id="saleTotalOut">Bill Total: 0.00</div>
+            <div id="saleAfterCashOut">After Cash: 0.00</div>
+            <div id="saleCurrBalOut">Current Balance: 0.00</div>
+          </div>
+          <div class="actions">
+            <button class="btn primary-action sale-chart-section" type="button" onclick="saveSaleBill()">Save</button>
+            <button class="btn secondary" type="button" onclick="openPrintPreview()">Print PDF</button>
+            <button class="btn secondary" type="button" onclick="saveAsSectionFile('bill-sale', 'Sanuge-Sale-Bill')">Save As (Memory)</button>
+            <button class="btn" type="button" onclick="sendSalePDFWithWA()">Send PDF</button>
+          </div>
+          <div class="bill-footer">Thank you for doing business with us</div>
+
+          <div class="sale-chart-section">
+            <h3 style="margin-top:18px;">Saved Sale Bills Chart</h3>
+            <table id="tblSavedSaleBills"><thead><tr><th>#</th><th>Invoice No</th><th>Date</th><th>Customer</th><th>Bill Total</th><th>Total Due</th><th>Action</th></tr></thead><tbody></tbody></table>
+          </div>
+        </div>
+
+        <div id="bill-ret" style="display:none;">
+          <div class="grid">
+            <label>Date <input type="date" id="retDate" /></label>
+            <label>Style (From Sale Bills) <select id="retStyleSel" onchange="onRetStyleChange()"></select></label>
+            <label>Price <input id="retPrice" type="number" step="0.01" readonly /></label>
+            <label>Qty <input id="retQty" type="number" value="1" oninput="calcRetVal()" /></label>
+            <label>Value <input id="retVal" type="number" step="0.01" readonly /></label>
+          </div>
+          <div class="actions">
+            <button class="btn primary-action" type="button" onclick="saveInReturn()">Save</button>
+            <button class="btn secondary" type="button" onclick="openPrintPreview()">Print PDF</button>
+            <button class="btn secondary" type="button" onclick="saveAsSectionFile('bill-ret', 'Sanuge-In-Return')">Save As (Memory)</button>
+          </div>
+          <table id="tblInRet"><thead><tr><th>Date</th><th>Style</th><th>Price</th><th>Qty</th><th>Value</th></tr></thead><tbody></tbody></table>
+          <div class="bill-footer">Thank you for doing business with us</div>
+        </div>
+
+        <div id="bill-pay" style="display:none;">
+          <div class="grid">
+            <label>Payment Slip No <input id="inPaySlipNo" readonly /></label>
+            <label>Date <input type="date" id="inPayDate" /></label>
+            <label>Sale Customer <select id="inPayCustSel" onchange="onInPayCustChange()"></select></label>
+            <label>Current Balance <input id="inPayDue" readonly /></label>
+            <label>Payment Type <select id="inPayType" onchange="toggleInPayChq()"><option>Cash</option><option>Cheque</option></select></label>
+            <label>Cash Amount <input id="inPayCash" type="number" value="0" /></label>
+          </div>
+          <div id="inPayChqWrap" style="display:none;margin-top:8px;">
+            <div id="inPayChqRows" class="grid"></div>
+            <button class="btn secondary" type="button" style="margin-top:6px;" onclick="addInPayChq()">+ Add Cheque (Max 20)</button>
+          </div>
+          <div class="actions">
+            <button class="btn primary-action" type="button" onclick="saveInPay()">Save Payment</button>
+            <button class="btn secondary" type="button" onclick="printSelectedInPaySlip()">Print Selected Slip (PDF)</button>
+            <button class="btn secondary" type="button" onclick="saveSelectedInPayAsFile()">Save As (Memory)</button>
+            <button class="btn" type="button" onclick="sendSelectedInPaySlip()">Send Selected Slip (PDF)</button>
+          </div>
+          <h3 style="margin-top:16px;" class="hide-on-print">Saved In Payments Chart</h3>
+          <table id="tblInPayments" class="hide-on-print">
+            <thead>
+              <tr><th>Tick</th><th>Slip No</th><th>Date</th><th>Customer</th><th>Cash</th><th>Cheque</th><th>Total Paid</th><th>Action</th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+          <div class="bill-footer">Thank you for doing business with us</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. REPORTS (OWNER LOCKED) -->
+    <section id="t6" class="panel">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+          <h2 style="margin:0;">6. Reports (From–To, 40 / Page)</h2>
+          <button class="btn secondary" type="button" onclick="lockReports()">Lock Reports 🔒</button>
+        </div>
+        <div class="grid" style="margin-top:10px;">
+          <label>From <input type="date" id="repFrom" onchange="renderReports()" /></label>
+          <label>To <input type="date" id="repTo" onchange="renderReports()" /></label>
+          <label>Report
+            <select id="repType" onchange="renderReports()">
+              <option value="cut">Cutting Report</option>
+              <option value="fabAvail">Available Fabric Report</option>
+              <option value="line">Line Status Report</option>
+              <option value="srv">Service Bill Report (Line-wise)</option>
+              <option value="sew">Sewing Calculation Report</option>
+              <option value="sale">Sale Report</option>
+              <option value="savedSale">Saved Sale Bill Report</option>
+              <option value="inpay">In Payment Summary</option>
+            </select>
+          </label>
+        </div>
+        <div class="actions">
+          <button class="btn secondary" type="button" onclick="openPrintPreview()">Print PDF</button>
+          <button class="btn secondary" type="button" onclick="saveAsSectionFile('t6', 'Sanuge-Report')">Save As (Memory)</button>
+          <button class="btn" type="button" onclick="sendPDFWithWA('REP', $('repTotal').textContent)">Send PDF</button>
+        </div>
+        <div class="kpi"><div id="repTotal">Total: 0.00</div></div>
+        <table id="tblRep"><thead></thead><tbody></tbody></table>
+      </div>
+    </section>
+
+    <!-- 7. SETTINGS -->
+    <section id="t7" class="panel">
+      <div class="card">
+        <h2>7. Settings — Sanuge Fashion</h2>
+        <div class="grid">
+          <label>Letterhead Address <input id="setAddr" /></label>
+          <label>Letterhead Contact <input id="setPhone" /></label>
+          <label>Theme Color <input id="setColor" type="color" value="#c2185b" /></label>
+          <label>Upload Logo <input id="setLogo" type="file" accept="image/*" onchange="onLogoUpload(event)" /></label>
+        </div>
+        <div class="actions"><button class="btn secondary primary-action" type="button" onclick="saveBranding()">Save Address & Theme</button></div>
+
+        <hr style="margin:14px 0;border:none;border-top:1px solid var(--border);" />
+        <h3>4-Digit Master PIN (Default: 1234)</h3>
+        <div class="grid">
+          <label>Current PIN <input id="pinOld" maxlength="4" /></label>
+          <label>New PIN (4 digits) <input id="pinNew" maxlength="4" /></label>
+          <label>Re-enter PIN <input id="pinRe" maxlength="4" /></label>
+        </div>
+        <div class="actions"><button class="btn" type="button" onclick="savePin()">Save 4-Digit PIN</button></div>
+
+        <h3 style="margin-top:14px;">8-Char Owner Password (Default: 1234abcd)</h3>
+        <div class="grid">
+          <label>Current Owner Pass <input id="ownOld" type="password" /></label>
+          <label>New Owner Pass (8 chars, A/a/0) <input id="ownNew" type="password" maxlength="8" /></label>
+          <label>Re-enter Owner Pass <input id="ownRe" type="password" maxlength="8" /></label>
+        </div>
+        <div class="actions"><button class="btn" type="button" onclick="saveOwnerPass()">Save Owner Password</button></div>
+
+        <hr style="margin:14px 0;border:none;border-top:1px solid var(--border);" />
+        <h3>Data Reset (Owner Password Protected)</h3>
+        <p style="font-size:.85rem;color:var(--muted);margin:0 0 8px;">Entered data (Customers, Fabric, Cutting, Stock, Bills, Slips) පමණක් මකයි. Brand &amp; Password settings මැකෙන්නේ නැහැ.</p>
+        <div class="actions">
+          <button class="btn danger" type="button" onclick="eraseAllEnteredData()">Erase All Entered Data 🔒</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <datalist id="dlFab"></datalist>
+  <div class="toast" id="toastBox">Saved</div>
+
+  <div class="modal-backdrop" id="authModal">
+    <div class="modal">
+      <h3 id="authTitle">Password Required</h3>
+      <input type="password" id="authInput" placeholder="Enter password" />
+      <div class="err" id="authErr"></div>
+      <div class="actions">
+        <button class="btn primary-action" type="button" onclick="submitAuth()">Unlock</button>
+        <button class="btn secondary" type="button" onclick="closeAuth()">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const KEY = "sanuge_erp_final_v9";
+    const RECOVERY_PIN = "1919", RECOVERY_OWNER = "kapila22";
+    const initDB = () => ({
+      brand: { addr: "", phone: "", color: "#c2185b", logo: "" },
+      auth: { pin: "1234", owner: "1234abcd", ownerUnlocked: false },
+      customers: [], fabrics: [], fabReturns: [], fabSlips: [],
+      cuts: [], gatePasses: [], usedGpSources: [], inRecords: [],
+      stock: [], availLog: [],
+      srvBills: [], sales: [], inReturns: [], inPayments: [],
+      seq: { cut: 1, gp: 1, ret: 1, inv: 1, fabPay: 1, inPay: 1 }
+    });
+
+    function loadDB() {
+      try {
+        const raw = localStorage.getItem(KEY);
+        const parsed = Object.assign(initDB(), raw ? JSON.parse(raw) : {});
+        parsed.seq = Object.assign({ cut: 1, gp: 1, ret: 1, inv: 1, fabPay: 1, inPay: 1 }, parsed.seq || {});
+        return parsed;
+      } catch { return initDB(); }
+    }
+
+    let db = loadDB();
+    let tab = "t1", hist = [], authCb = null, authMode = "pin", stockUnlocked = false;
+    let expandedCust = {}, locks = {}, loadedSaleInv = null, editingGpId = null;
+    let printContext = null;
+    let fabCheques = [{ no: "", amt: 0 }], inPayCheques = [{ no: "", amt: 0 }], saleLines = [{ style: "", qty: 1, price: 0 }];
+    let currentSrvRates = {};
+
+    const $ = id => document.getElementById(id);
+    const today = () => new Date().toISOString().slice(0, 10);
+    const fmtSigned = n => `${n >= 0 ? "+" : ""}${Number(n || 0).toFixed(2)}`;
+
+    function toast(msg = "Saved") {
+      const el = $("toastBox"); el.textContent = msg; el.style.display = "block";
+      clearTimeout(toast._t); toast._t = setTimeout(() => el.style.display = "none", 2200);
+    }
+    function runOnce(key, fn) {
+      if (locks[key]) return;
+      locks[key] = true;
+      try { fn(); } finally { setTimeout(() => locks[key] = false, 350); }
+    }
+    function saveDB() {
+      try { localStorage.setItem(KEY, JSON.stringify(db)); } catch {}
+      renderAll();
+    }
+
+    // GLOBAL ENTER SHORTCUT (triggers Save / primary action inside active panel/modal)
+    document.addEventListener("keydown", (e) => {
+      if (e.key !== "Enter") return;
+      const tag = (e.target.tagName || "").toLowerCase();
+      if (tag === "textarea" || tag === "button") return;
+      if ($("authModal").classList.contains("open")) {
+        e.preventDefault();
+        submitAuth();
+        return;
+      }
+      const activePanel = document.querySelector(".panel.active");
+      if (!activePanel) return;
+      let container = e.target.closest("[id^='fab-'], [id^='cut-'], [id^='bill-'], #stockOwnerBar") || activePanel;
+      const btn = container.querySelector("button.primary-action:not([disabled])");
+      if (btn && btn.offsetParent !== null) {
+        e.preventDefault();
+        btn.click();
+      }
+    });
+
+    // SAVE AS (MEMORY) HELPER
+    function downloadHTMLDoc(title, innerHtml, filePrefix) {
+      const docHtml = `<!DOCTYPE html><html lang="si"><head><meta charset="UTF-8"><title>${title}</title>
+        <style>
+          body{font-family:system-ui,-apple-system,sans-serif;padding:20px;color:#222;background:#fff;}
+          h2,h3{color:#880e4f;margin:0 0 10px;}
+          table{width:100%;border-collapse:collapse;margin-top:10px;font-size:.9rem;}
+          th,td{border:1px solid #f0c4d6;padding:7px 8px;text-align:left;}
+          th{background:#fce4ec;color:#880e4f;}
+          .letterhead{border-bottom:3px solid #c2185b;padding-bottom:8px;margin-bottom:12px;display:flex;align-items:center;gap:12px;}
+          .letterhead img{max-height:54px;object-fit:contain;}
+          .kpi{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0;}
+          .kpi div{background:#fce4ec;border:1px solid #f0c4d6;padding:8px 12px;border-radius:8px;font-weight:700;color:#880e4f;}
+          .bill-footer{margin-top:18px;text-align:center;font-size:1.1rem;font-weight:800;color:#880e4f;border-top:2px solid #f0c4d6;padding-top:10px;}
+          .actions,.subtabs,.hide-on-print,.no-print,.sale-chart-section{display:none!important;}
+        </style></head><body>${innerHtml}</body></html>`;
+      const blob = new Blob([docHtml], { type: "text/html;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `${filePrefix}-${today()}.html`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+      toast("Saved As file to memory");
+    }
+    function saveAsSectionFile(elId, filePrefix) {
+      const el = $(elId); if (!el) return;
+      const logoHtml = db.brand.logo ? `<img src="${db.brand.logo}" style="max-height:54px;object-fit:contain;" />` : "";
+      const header = `<div class="letterhead">${logoHtml}<div><strong>${db.brand.addr || "Sanuge Fashion"}</strong><div>${db.brand.phone || ""}</div></div></div>`;
+      downloadHTMLDoc(filePrefix, header + el.innerHTML, filePrefix);
+    }
+    function saveCurrentPreviewAsFile() {
+      const sheet = $("gpPrintSheet");
+      if (sheet && sheet.style.display === "block" && sheet.innerHTML.trim()) {
+        downloadHTMLDoc("Sanuge-Document", sheet.innerHTML, "Sanuge-PDF-Copy");
+      } else {
+        const activePanel = document.querySelector(".panel.active");
+        saveAsSectionFile(activePanel ? activePanel.id : "t5", "Sanuge-Document");
+      }
+    }
+
+    function currentActiveSub(panelId) {
+      const p = $(panelId); if (!p) return null;
+      const btn = p.querySelector(".subtabs button.active");
+      return btn ? btn.dataset.sub : null;
+    }
+
+    function applyTabVisibility() {
+      document.querySelectorAll("#tabs button[data-tab]").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+      document.querySelectorAll(".panel").forEach(p => p.classList.toggle("active", p.id === tab));
+      $("btnBack").disabled = hist.length === 0 && !loadedSaleInv;
+    }
+
+    function openTab(id, push = true) {
+      if (id === "t6" && !db.auth.ownerUnlocked) {
+        return askAuth("owner", () => { db.auth.ownerUnlocked = true; saveDB(); openTab("t6", push); });
+      }
+      if (push && id !== tab) hist.push(tab);
+      tab = id;
+      applyTabVisibility();
+      if (id === "t6") renderReports();
+    }
+    function goBack() {
+      if (loadedSaleInv) { backToSavedSaleReport(); return; }
+      if (hist.length) { tab = hist.pop(); applyTabVisibility(); if (tab === "t6") renderReports(); }
+    }
+    document.querySelectorAll("#tabs button[data-tab]").forEach(b => b.addEventListener("click", () => {
+      if (loadedSaleInv) { document.body.classList.remove("sale-loaded-only"); loadedSaleInv = null; }
+      openTab(b.dataset.tab, true);
+    }));
+
+    function capturePrintContext() {
+      printContext = {
+        tab,
+        sub: currentActiveSub(tab),
+        saleLoadedInv: loadedSaleInv,
+        repType: $("repType") ? $("repType").value : null
+      };
+    }
+    function restorePrintContext() {
+      if (!printContext) return;
+      const ctx = printContext;
+      printContext = null;
+      tab = ctx.tab;
+      applyTabVisibility();
+      if (ctx.sub) {
+        const prefix = ctx.sub.split("-")[0];
+        const name = ctx.sub.split("-")[1];
+        const btn = document.querySelector(`#${ctx.tab} .subtabs button[data-sub="${ctx.sub}"]`);
+        showSub(prefix, name, btn);
+      }
+      if (ctx.saleLoadedInv) {
+        loadedSaleInv = ctx.saleLoadedInv;
+        document.body.classList.add("sale-loaded-only");
+        $("saleLoadedBanner").style.display = "flex";
+      }
+      if (ctx.tab === "t6" && ctx.repType) {
+        $("repType").value = ctx.repType;
+        renderReports();
+      }
+    }
+    function openPrintPreview() {
+      capturePrintContext();
+      $("printBar").style.display = "flex";
+      window.print();
+    }
+    function exitPrintPreview() {
+      document.body.classList.remove("print-gp-only", "print-stock-only");
+      $("gpPrintSheet").innerHTML = "";
+      $("gpPrintSheet").style.display = "none";
+      $("printBar").style.display = "none";
+      restorePrintContext();
+    }
+    window.addEventListener("afterprint", exitPrintPreview);
+
+    function sendPDFWithWA(tag, text) {
+      openPrintPreview();
+      window.open(`https://wa.me/?text=${encodeURIComponent(`Sanuge Fashion [${tag}] ${text}`)}`, "_blank");
+    }
+
+    function showSub(prefix, name, el) {
+      if (el && el.parentElement) {
+        el.parentElement.querySelectorAll("button").forEach(b => b.classList.remove("active"));
+        el.classList.add("active");
+      }
+      ["add","pay","ret","gp","in","srv","sale"].forEach(k => {
+        const n = $(`${prefix}-${k}`);
+        if (n) n.style.display = k === name ? "block" : "none";
+      });
+    }
+
+    function askAuth(mode, cb) {
+      authMode = mode; authCb = cb;
+      $("authTitle").textContent = mode === "owner" ? "Owner Password Required" : "4-Digit Master PIN Required";
+      $("authInput").value = ""; $("authErr").textContent = "";
+      $("authModal").classList.add("open");
+      setTimeout(() => $("authInput").focus(), 40);
+    }
+    function closeAuth() { authCb = null; $("authModal").classList.remove("open"); }
+    function submitAuth() {
+      const v = $("authInput").value.trim();
+      const ok = authMode === "owner" ? (v === db.auth.owner || v === RECOVERY_OWNER) : (v === db.auth.pin || v === RECOVERY_PIN);
+      if (!ok) { $("authErr").textContent = "Password වැරදියි!"; return; }
+      const cb = authCb; closeAuth(); if (cb) cb();
+    }
+    const askPin = cb => askAuth("pin", cb);
+
+    // 1. HOME
+    function addCustomer() {
+      runOnce("addCust", () => {
+        const name = $("cName").value.trim(); if (!name) return alert("Name අවශ්‍යයි");
+        const cats = [...document.querySelectorAll(".cCat:checked")].map(x => x.value);
+        db.customers.push({ id: Date.now(), name, code: `${name} [${cats.join("+") || "GEN"}]`, cats, addr: $("cAddr").value, phone: $("cPhone").value, bal: +$("cBal").value || 0 });
+        $("cName").value = $("cAddr").value = $("cPhone").value = ""; $("cBal").value = 0;
+        document.querySelectorAll(".cCat").forEach(x => x.checked = false);
+        saveDB(); toast("Saved");
+      });
+    }
+    function toggleCustRow(id) { expandedCust[id] = !expandedCust[id]; renderCustomers(); }
+    function renderCustomers() {
+      const tb = $("tblCustomers").querySelector("tbody");
+      tb.innerHTML = db.customers.map(c => {
+        const open = !!expandedCust[c.id];
+        const curr = custCurrentBal(c.code);
+        const detail = open ? `<tr><td></td><td><strong>Name:</strong> ${c.name} | <strong>Cats:</strong> ${c.cats.join(", ")} | <strong>Addr:</strong> ${c.addr || "-"} | <strong>Tel:</strong> ${c.phone || "-"} | <strong>Open Bal:</strong> ${fmtSigned(c.bal)} | <strong>Current Bal:</strong> ${fmtSigned(curr)} <button class="btn secondary" type="button" onclick="askPin(()=>{db.customers=db.customers.filter(x=>x.id!==${c.id});saveDB();})">Delete</button></td></tr>` : "";
+        return `<tr><td><button class="btn secondary" type="button" onclick="toggleCustRow(${c.id})">${open ? "▾" : "▸"}</button></td><td>${c.code}</td></tr>${detail}`;
+      }).join("");
+    }
+
+    function custCurrentBal(nameOrCode) {
+      const c = db.customers.find(x => x.name === nameOrCode || x.code === nameOrCode);
+      if (!c) return 0;
+      let bal = +c.bal || 0;
+      if (c.cats.includes("FAB")) {
+        db.fabrics.filter(f => f.sup === c.name || f.sup === c.code).forEach(f => { bal -= +f.amt || 0; });
+        db.fabReturns.filter(r => r.sup === c.name || r.sup === c.code).forEach(r => { bal += +r.val || 0; });
+        db.fabSlips.filter(s => s.sup === c.name || s.sup === c.code).forEach(s => { bal += +s.total || 0; });
+      }
+      db.sales.filter(s => s.cust === c.code || s.cust === c.name).forEach(s => { bal += (+s.total || 0) - (+s.cash || 0); });
+      db.inReturns.filter(r => r.cust === c.code || r.cust === c.name).forEach(r => { bal -= +r.val || 0; });
+      db.inPayments.filter(p => p.cust === c.code || p.cust === c.name).forEach(p => { bal -= +p.total || 0; });
+      return bal;
+    }
+
+    // 2. FABRIC
+    function onFabSupChange() { $("fOpenBal").value = fmtSigned(custCurrentBal($("fSupSel").value)); }
+    function onPaySupChange() { $("pCurBal").value = fmtSigned(custCurrentBal($("pSupSel").value)); calcSlip(); }
+    function addFabric() {
+      runOnce("addFab", () => {
+        const sup = $("fSupSel").value; if (!sup) return alert("FAB+SC Supplier තෝරන්න");
+        const name = $("fName").value.trim(), qty = +$("fQty").value || 0, price = +$("fPrice").value || 0;
+        db.fabrics.push({ id: Date.now(), date: today(), sup, name, qty, unit: $("fUnit").value, price, amt: qty * price });
+        saveDB(); toast("Saved");
+      });
+    }
+    function editLastFabric() { askPin(() => { const f = db.fabrics[db.fabrics.length - 1]; if (f) { $("fName").value = f.name; $("fQty").value = f.qty; $("fPrice").value = f.price; } }); }
+    function deleteLastFabric() { askPin(() => { db.fabrics.pop(); saveDB(); toast("Deleted"); }); }
+    function deleteFabRow(id) { askPin(() => { db.fabrics = db.fabrics.filter(x => x.id !== id); saveDB(); toast("Deleted"); }); }
+    function onRetFabChange() { const f = db.fabrics.find(x => x.name === $("rFabSel").value); $("rPrice").value = f ? f.price : 0; }
+    function addFabReturn() {
+      runOnce("fabRet", () => {
+        const sup = $("rSupSel").value, name = $("rFabSel").value, qty = +$("rQty").value || 0, price = +$("rPrice").value || 0;
+        if (!sup || !name || qty <= 0) return alert("Supplier, Fabric & Qty අවශ්‍යයි");
+        let need = qty;
+        for (const f of db.fabrics) {
+          if (f.sup === sup && f.name === name && f.qty > 0 && need > 0) {
+            const take = Math.min(f.qty, need); f.qty -= take; f.amt = f.qty * f.price; need -= take;
+          }
+        }
+        for (const f of db.fabrics) {
+          if (f.name === name && f.qty > 0 && need > 0) {
+            const take = Math.min(f.qty, need); f.qty -= take; f.amt = f.qty * f.price; need -= take;
+          }
+        }
+        db.fabReturns.push({ id: Date.now(), retNo: "RET-" + String(db.seq.ret++).padStart(4, "0"), date: today(), sup, name, qty, unit: $("rUnit").value, val: qty * price });
+        $("rQty").value = "";
+        saveDB(); toast("Saved");
+      });
+    }
+    function getCheckedFabReturns() {
+      const ids = [...document.querySelectorAll(".retTick:checked")].map(x => Number(x.value));
+      return db.fabReturns.filter(r => ids.includes(r.id));
+    }
+    function buildFabReturnSlipHTML(rows) {
+      const logoHtml = db.brand.logo ? `<img src="${db.brand.logo}" style="max-height:54px;object-fit:contain;" />` : "";
+      const bodyRows = rows.map(r => `<tr><td>${r.retNo}</td><td>${r.date}</td><td>${r.sup}</td><td>${r.name}</td><td>${r.qty}</td><td>${r.unit}</td><td>${Number(r.val || 0).toFixed(2)}</td></tr>`).join("");
+      const sum = rows.reduce((s, r) => s + (+r.val || 0), 0);
+      return `<div class="letterhead">${logoHtml}<div><strong>${db.brand.addr || ""}</strong><div>${db.brand.phone || ""}</div></div></div>
+        <h3>Fabric Return Slip</h3>
+        <table><thead><tr><th>Return No</th><th>Date</th><th>Customer / Supplier</th><th>Fabric</th><th>Qty</th><th>Unit</th><th>Value</th></tr></thead><tbody>${bodyRows}</tbody></table>
+        <div class="kpi"><div>Total Return Value: ${sum.toFixed(2)}</div></div>
+        <div class="bill-footer">Thank you for doing business with us</div>`;
+    }
+    function printSelectedFabReturnSlip() {
+      const rows = getCheckedFabReturns(); if (!rows.length) return alert("Return Number එකක් tick කරන්න");
+      capturePrintContext();
+      $("gpPrintSheet").innerHTML = buildFabReturnSlipHTML(rows);
+      $("gpPrintSheet").style.display = "block";
+      document.body.classList.add("print-gp-only");
+      $("printBar").style.display = "flex";
+      window.print();
+    }
+    function saveSelectedFabReturnAsFile() {
+      const rows = getCheckedFabReturns(); if (!rows.length) return alert("Return Number එකක් tick කරන්න");
+      downloadHTMLDoc("Fabric Return Slip", buildFabReturnSlipHTML(rows), "Sanuge-FabReturn");
+    }
+    function sendSelectedFabReturnSlip() {
+      const rows = getCheckedFabReturns(); if (!rows.length) return alert("Return Number එකක් tick කරන්න");
+      printSelectedFabReturnSlip();
+      const txt = rows.map(r => `Sanuge Fashion Return Slip ${r.retNo}\nDate: ${r.date} | Party: ${r.sup}\nFabric: ${r.name} | Qty: ${r.qty} ${r.unit} | Value: ${Number(r.val || 0).toFixed(2)}`).join("\n---\n");
+      window.open(`https://wa.me/?text=${encodeURIComponent(txt)}`, "_blank");
+    }
+
+    function addFabCheque() { if (fabCheques.length >= 10) return alert("Max 10 cheques"); fabCheques.push({ no: "", amt: 0 }); renderFabChq(); }
+    function renderFabChq() {
+      $("fabChequeRows").innerHTML = fabCheques.map((c, i) => `<div style="display:flex;gap:6px;"><input placeholder="CHQ #${i+1}" value="${c.no}" oninput="fabCheques[${i}].no=this.value"/><input type="number" placeholder="Amt" value="${c.amt||""}" oninput="fabCheques[${i}].amt=+this.value||0;calcSlip()"/></div>`).join("");
+    }
+    function calcSlip() {
+      const cash = +$("pCash").value || 0, chq = fabCheques.reduce((s, x) => s + (+x.amt || 0), 0), total = cash + chq;
+      const cur = custCurrentBal($("pSupSel").value);
+      $("fabSlipTotal").textContent = `Total Paid: ${total.toFixed(2)}`;
+      $("fabSlipBal").textContent = `Balance After: ${fmtSigned(cur + total)}`;
+    }
+    function saveFabSlip() {
+      runOnce("fabSlip", () => {
+        const sup = $("pSupSel").value; if (!sup) return alert("Supplier තෝරන්න");
+        const cash = +$("pCash").value || 0;
+        const validCheques = fabCheques.filter(c => (c.no && c.no.trim()) || (+c.amt || 0) > 0);
+        const chq = validCheques.reduce((s, x) => s + (+x.amt || 0), 0);
+        const slipNo = "FAB-PAY-" + String(db.seq.fabPay++).padStart(4, "0");
+        const curBefore = custCurrentBal(sup);
+        const total = cash + chq;
+        db.fabSlips.push({
+          id: Date.now(), slipNo, date: $("pDate").value || today(), sup, cash, chq, total,
+          balBefore: curBefore, balAfter: curBefore + total,
+          cheques: validCheques.map(c => ({ no: c.no || "", amt: +c.amt || 0 }))
+        });
+        $("pCash").value = 0;
+        fabCheques = [{ no: "", amt: 0 }];
+        saveDB();
+        toast(`Saved ${slipNo}`);
+      });
+    }
+    function editFabSlip() { askPin(() => toast("Edit unlocked")); }
+    function deleteFabSlip() { askPin(() => { db.fabSlips.pop(); saveDB(); toast("Deleted"); }); }
+    function deleteFabSlipById(id) { askPin(() => { db.fabSlips = db.fabSlips.filter(s => s.id !== id); saveDB(); toast("Deleted"); }); }
+
+    function getCheckedFabSlips() {
+      const ids = [...document.querySelectorAll(".fabSlipTick:checked")].map(x => Number(x.value));
+      return db.fabSlips.filter(s => ids.includes(s.id));
+    }
+    function buildFabSlipPrintHTML(rows) {
+      const logoHtml = db.brand.logo ? `<img src="${db.brand.logo}" style="max-height:54px;object-fit:contain;" />` : "";
+      return rows.map((s, idx) => {
+        const chqRows = (s.cheques && s.cheques.length)
+          ? s.cheques.map((c, i) => `<tr><td>${i + 1}</td><td>${c.no || "-"}</td><td>${Number(c.amt || 0).toFixed(2)}</td></tr>`).join("")
+          : `<tr><td colspan="3">No cheques</td></tr>`;
+        return `<div class="${idx < rows.length - 1 ? "print-page-break" : ""}">
+          <div class="letterhead">${logoHtml}<div><strong>${db.brand.addr || ""}</strong><div>${db.brand.phone || ""}</div></div></div>
+          <h3>Fabric Payment Slip — ${s.slipNo || ("ID-" + s.id)}</h3>
+          <table><tbody>
+            <tr><th>Slip No</th><td>${s.slipNo || ("ID-" + s.id)}</td><th>Date</th><td>${s.date}</td></tr>
+            <tr><th>Supplier</th><td>${s.sup}</td><th>Cash Paid</th><td>${Number(s.cash || 0).toFixed(2)}</td></tr>
+            <tr><th>Cheque Paid</th><td>${Number(s.chq || 0).toFixed(2)}</td><th>Total Paid</th><td><strong>${Number(s.total || 0).toFixed(2)}</strong></td></tr>
+            <tr><th>Balance Before</th><td>${fmtSigned(s.balBefore ?? 0)}</td><th>Balance After</th><td>${fmtSigned(s.balAfter ?? 0)}</td></tr>
+          </tbody></table>
+          <h3 style="margin-top:12px;">Cheque Details</h3>
+          <table><thead><tr><th>#</th><th>Cheque No</th><th>Amount</th></tr></thead><tbody>${chqRows}</tbody></table>
+          <div class="bill-footer">Thank you for doing business with us</div>
+        </div>`;
+      }).join("");
+    }
+    function printSelectedFabSlip() {
+      const rows = getCheckedFabSlips();
+      if (!rows.length) return alert("Saved Fabric Payment Slips Chart එකෙන් Slip Number එකක් tick කරන්න");
+      capturePrintContext();
+      $("gpPrintSheet").innerHTML = buildFabSlipPrintHTML(rows);
+      $("gpPrintSheet").style.display = "block";
+      document.body.classList.add("print-gp-only");
+      $("printBar").style.display = "flex";
+      window.print();
+    }
+    function saveSelectedFabSlipAsFile() {
+      const rows = getCheckedFabSlips();
+      if (!rows.length) return alert("Saved Fabric Payment Slips Chart එකෙන් Slip Number එකක් tick කරන්න");
+      downloadHTMLDoc("Fabric Payment Slip", buildFabSlipPrintHTML(rows), "Sanuge-FabSlip");
+    }
+    function sendSelectedFabSlip() {
+      const rows = getCheckedFabSlips();
+      if (!rows.length) return alert("Saved Fabric Payment Slips Chart එකෙන් Slip Number එකක් tick කරන්න");
+      printSelectedFabSlip();
+      const txt = rows.map(s => {
+        const chqTxt = (s.cheques && s.cheques.length) ? s.cheques.map(c => `${c.no || "-"}: ${Number(c.amt || 0).toFixed(2)}`).join(", ") : "None";
+        return `Sanuge Fashion Fabric Payment Slip\nSlip No: ${s.slipNo || ("ID-" + s.id)}\nDate: ${s.date} | Supplier: ${s.sup}\nCash: ${Number(s.cash || 0).toFixed(2)} | Cheque: ${Number(s.chq || 0).toFixed(2)}\nTotal Paid: ${Number(s.total || 0).toFixed(2)}\nCheques: ${chqTxt}`;
+      }).join("\n---\n");
+      window.open(`https://wa.me/?text=${encodeURIComponent(txt)}`, "_blank");
+    }
+
+    // 3. CUTTING — SIZE RATIO BUILDER
+    function calcSizeRatio() {
+      const inputs = [...document.querySelectorAll("#sizeRatioInputs input[data-size]")];
+      const parts = [];
+      let ratioSum = 0;
+      inputs.forEach(inp => {
+        const q = parseInt(inp.value, 10) || 0;
+        if (q > 0) {
+          parts.push(`${inp.dataset.size}-${q}`);
+          ratioSum += q;
+        }
+      });
+      $("cutRatio").value = parts.join(", ");
+      $("cutRatioTotal").value = ratioSum;
+      const layers = +$("cutLayers").value || 0;
+      $("cutQty").value = ratioSum * layers;
+    }
+    function resetSizeRatioInputs() {
+      document.querySelectorAll("#sizeRatioInputs input[data-size]").forEach(inp => inp.value = 0);
+      $("cutRatio").value = "";
+      $("cutRatioTotal").value = 0;
+    }
+
+    function onCutFabChange() { const f = db.fabrics.find(x => x.name === $("cutFabSel").value); if (f) $("cutBalUnit").value = f.unit; }
+    function calcMarkerUse() {
+      const y = +$("cutYard").value || 0, inch = +$("cutInch").value || 0, layers = +$("cutLayers").value || 0, bal = +$("cutBalQty").value || 0;
+      const len = y + inch / 36;
+      $("cutMarkerLen").value = len.toFixed(3);
+      const use = len * layers + bal;
+      $("cutUsePreview").textContent = `Use Fabric: ${use.toFixed(2)} ${$("cutBalUnit").value}`;
+      return use;
+    }
+    function saveCut() {
+      runOnce("saveCut", () => {
+        const style = $("cutStyle").value.trim(), qty = +$("cutQty").value || 0, fabName = $("cutFabSel").value;
+        if (!style || qty <= 0) return alert("Style & Qty අවශ්‍යයි");
+        const useFab = calcMarkerUse();
+        db.cuts.push({
+          id: Date.now(),
+          cutNo: "CUT-" + String(db.seq.cut++).padStart(4, "0"),
+          user: $("cutUser").value.trim() || "-",
+          date: today(),
+          style,
+          ratio: $("cutRatio").value || "-",
+          fab: fabName,
+          cutter: $("cutCutter").value,
+          marker: $("cutMarker").value,
+          qty,
+          remQty: qty,
+          useFab
+        });
+        resetSizeRatioInputs();
+        $("cutQty").value = 0;
+        saveDB(); toast("Saved");
+      });
+    }
+    function editLastCut() { askPin(() => { const c = db.cuts[db.cuts.length - 1]; if (c) { $("cutStyle").value = c.style; $("cutQty").value = c.qty; $("cutUser").value = c.user; $("cutRatio").value = c.ratio || ""; } }); }
+    function deleteLastCut() { askPin(() => { db.cuts.pop(); saveDB(); toast("Deleted"); }); }
+    function deleteCutRow(id) { askPin(() => { db.cuts = db.cuts.filter(x => x.id !== id); saveDB(); toast("Deleted"); }); }
+
+    function gpStyleOptions() {
+      const list = [];
+      db.cuts.filter(c => c.remQty > 0).forEach(c => list.push({ val: `${c.style}||CUT`, label: `${c.style} (Avail: ${c.remQty})`, qty: c.remQty }));
+      const loops = {};
+      db.inRecords.forEach(r => {
+        const cust = db.customers.find(c => c.code === r.line || c.name === r.line);
+        if (!cust) return;
+        const isPack = cust.cats.includes("PACK");
+        const isSewSer = cust.cats.includes("SEW") || cust.cats.includes("SER");
+        if (isSewSer && !isPack) {
+          loops[r.style] = (loops[r.style] || 0) + 1;
+          const srcKey = `${r.style}||IN${loops[r.style]}||${r.id}`;
+          if (!db.usedGpSources.includes(srcKey)) {
+            list.push({ val: srcKey, label: `${r.style} — IN ${String(loops[r.style]).padStart(2, "0")} (Qty: ${r.qty})`, qty: r.qty });
+          }
+        }
+      });
+      return list;
+    }
+    function showGpAvail() {
+      const raw = $("gpStyleSel").value;
+      const opt = gpStyleOptions().find(o => o.val === raw);
+      $("gpAvailNote").textContent = opt ? `Available Cut Qty: ${opt.qty}` : "";
+    }
+    function editGPRow(id) {
+      askPin(() => {
+        const g = db.gatePasses.find(x => x.id === id); if (!g) return;
+        editingGpId = id;
+        $("gpLineSel").value = g.line; $("gpSize").value = g.size || ""; $("gpQty").value = g.qty;
+        $("gpPrice").value = g.price || 0; $("gpUser").value = g.user || ""; $("gpRem").value = g.rem || "";
+        $("gpEditText").textContent = `Editing Gate Pass: ${g.gpNo} (${g.style})`;
+        $("gpEditBanner").style.display = "flex"; $("btnSaveGP").textContent = "Update GP";
+      });
+    }
+    function cancelGpEdit() {
+      editingGpId = null; $("gpEditBanner").style.display = "none"; $("btnSaveGP").textContent = "Save";
+      $("gpSize").value = $("gpUser").value = $("gpRem").value = ""; $("gpQty").value = 0; $("gpPrice").value = 0;
+    }
+    function saveGP() {
+      runOnce("saveGP", () => {
+        const qty = +$("gpQty").value || 0, price = +$("gpPrice").value || 0, line = $("gpLineSel").value;
+        if (editingGpId !== null) {
+          const g = db.gatePasses.find(x => x.id === editingGpId); if (!g) return;
+          const oldLine = g.line;
+          const c = db.cuts.find(x => x.style === g.style);
+          if (c) c.remQty = Math.max(0, c.remQty + g.qty - qty);
+          g.line = line; g.size = $("gpSize").value; g.qty = qty; g.price = price;
+          g.user = $("gpUser").value.trim() || "-"; g.rem = $("gpRem").value;
+          db.inRecords.forEach(r => { if (r.gpNo === g.gpNo && r.line === oldLine) r.line = line; });
+          cancelGpEdit(); saveDB(); toast("Updated"); return;
+        }
+        const raw = $("gpStyleSel").value;
+        const opt = gpStyleOptions().find(o => o.val === raw);
+        if (!opt || qty <= 0) return alert("Style & Qty අවශ්‍යයි");
+        const style = raw.split("||")[0];
+        if (raw.endsWith("||CUT")) {
+          const c = db.cuts.find(x => x.style === style);
+          if (!c || qty > c.remQty) return alert("Available cut qty මදි!");
+          c.remQty -= qty;
+        } else {
+          if (qty > opt.qty) return alert("IN record qty එකට වඩා වැඩියි!");
+          db.usedGpSources.push(raw);
+        }
+        db.gatePasses.push({ id: Date.now(), gpNo: "GP-" + String(db.seq.gp++).padStart(4, "0"), dateTime: new Date().toLocaleString(), date: today(), user: $("gpUser").value.trim() || "-", line, style, size: $("gpSize").value, qty, price, rem: $("gpRem").value });
+        saveDB(); toast("Saved");
+      });
+    }
+    function editLastGP() { const g = db.gatePasses[db.gatePasses.length - 1]; if (g) editGPRow(g.id); }
+    function deleteLastGP() { askPin(() => { db.gatePasses.pop(); saveDB(); toast("Deleted"); }); }
+    function deleteGPRow(id) { askPin(() => { db.gatePasses = db.gatePasses.filter(x => x.id !== id); saveDB(); toast("Deleted"); }); }
+    function getCheckedGPs() {
+      const ids = [...document.querySelectorAll(".gpTick:checked")].map(x => Number(x.value));
+      return db.gatePasses.filter(g => ids.includes(g.id));
+    }
+    function buildGPPrintHTML(rows) {
+      const logoHtml = db.brand.logo ? `<img src="${db.brand.logo}" style="max-height:54px;object-fit:contain;" />` : "";
+      const mainRows = rows.map(g => `<tr><td>${g.gpNo}</td><td>${g.dateTime}</td><td>${g.line}</td><td>${g.style}</td><td>${g.size}</td><td>${g.qty}</td><td>${g.price}</td></tr>`).join("");
+      const notesRows = rows.map(g => `<tr><td>${g.gpNo}</td><td>${g.user || "-"}</td><td>${g.rem || "-"}</td></tr>`).join("");
+      return `<div class="letterhead">${logoHtml}<div><strong>${db.brand.addr || ""}</strong><div>${db.brand.phone || ""}</div></div></div>
+        <h3>Gate Pass</h3>
+        <table><thead><tr><th>GP No</th><th>Date/Time</th><th>Line</th><th>Style</th><th>Size</th><th>Qty</th><th>Price</th></tr></thead><tbody>${mainRows}</tbody></table>
+        <h3 style="margin-top:14px;">User & Remarks</h3>
+        <table><thead><tr><th>GP No</th><th>User Name</th><th>Remarks</th></tr></thead><tbody>${notesRows}</tbody></table>
+        <div class="bill-footer">Thank you for doing business with us</div>`;
+    }
+    function printSelectedGP() {
+      const rows = getCheckedGPs(); if (!rows.length) return alert("GP number එකක් tick කරන්න");
+      capturePrintContext();
+      $("gpPrintSheet").innerHTML = buildGPPrintHTML(rows);
+      $("gpPrintSheet").style.display = "block";
+      document.body.classList.add("print-gp-only");
+      $("printBar").style.display = "flex";
+      window.print();
+    }
+    function saveSelectedGPAsFile() {
+      const rows = getCheckedGPs(); if (!rows.length) return alert("GP number එකක් tick කරන්න");
+      downloadHTMLDoc("Gate Pass", buildGPPrintHTML(rows), "Sanuge-GatePass");
+    }
+    function sendSelectedGP() {
+      const rows = getCheckedGPs(); if (!rows.length) return alert("GP number එකක් tick කරන්න");
+      printSelectedGP();
+      const txt = rows.map(g => `Sanuge Fashion GP ${g.gpNo}\nLine: ${g.line} | Style: ${g.style} | Size: ${g.size} | Qty: ${g.qty} | Price: ${g.price}\nUser: ${g.user}\nRemarks: ${g.rem}\n${g.dateTime}`).join("\n---\n");
+      window.open(`https://wa.me/?text=${encodeURIComponent(txt)}`, "_blank");
+    }
+
+    function onInStyleChange() {
+      const [style, gpNo] = ($("inStyleGpSel").value || "").split("||");
+      const g = db.gatePasses.find(x => x.style === style && x.gpNo === gpNo);
+      $("inLine").value = g ? g.line : "";
+    }
+    function saveInRec() {
+      runOnce("saveIn", () => {
+        const [style, gpNo] = ($("inStyleGpSel").value || "").split("||");
+        const line = $("inLine").value, qty = +$("inQty").value || 0, rem = $("inRem").value.trim();
+        if (!style || qty <= 0) return alert("Style & Qty අවශ්‍යයි");
+        const rec = { id: Date.now(), date: today(), gpNo, style, line, qty, rem };
+        db.inRecords.push(rec);
+        const cust = db.customers.find(c => c.code === line || c.name === line);
+        if (cust && cust.cats.includes("PACK")) {
+          const st = db.stock.find(s => s.style === style);
+          if (st) st.qty += qty; else db.stock.push({ id: Date.now(), style, date: rec.date, qty, priceIn: 0, source: "IN" });
+          db.availLog.push({ src: "PACK In", style, date: rec.date, qty, status: "In" });
+        }
+        saveDB(); toast("Saved");
+      });
+    }
+
+    // 4. STOCK
+    function addOpenStock() {
+      runOnce("addOpenSt", () => {
+        const style = $("stStyle").value.trim(), qty = +$("stQty").value || 0;
+        if (!style || qty <= 0) return alert("Style & Qty අවශ්‍යයි");
+        if (db.stock.some(s => s.source === "OPEN" && s.style.toLowerCase() === style.toLowerCase())) {
+          return alert("මේ Style එක දැනටමත් Open Stock ලෙස add කරලා තියෙනවා!");
+        }
+        db.stock.push({ id: Date.now(), style, date: today(), qty, priceIn: 0, source: "OPEN" });
+        db.availLog.push({ src: "Open Stock", style, date: today(), qty, status: "Open" });
+        $("stStyle").value = ""; $("stQty").value = 0;
+        saveDB(); toast("Added");
+      });
+    }
+    function openAvailableStock() {
+      askAuth("owner", () => {
+        stockUnlocked = true;
+        $("stockOwnerBar").style.display = "block";
+        $("availStockCard").style.display = "block";
+        $("tblAvailStock").querySelector("tbody").innerHTML = db.availLog.map((r, i) => `<tr><td>${i+1}</td><td>${r.src}</td><td>${r.style}</td><td>${r.date}</td><td>${r.qty}</td><td>${r.status}</td></tr>`).join("");
+        renderStock();
+      });
+    }
+    function renderPriceInDropdown() {
+      const pending = db.stock.filter(s => !s.priceIn || +s.priceIn <= 0);
+      const seen = new Set();
+      const opts = pending.filter(s => { const k = s.style.toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true; })
+        .map(s => `<option value="${s.style}">${s.style} (${s.source || "IN"} — Qty: ${s.qty})</option>`);
+      $("stPriceStyleSel").innerHTML = `<option value="">-- Select Style (Pending Price In) --</option>` + opts.join("");
+    }
+    function saveStockPriceIn() {
+      runOnce("savePriceIn", () => {
+        const style = $("stPriceStyleSel").value.trim(), price = +$("stPriceIn").value || 0;
+        if (!style) return alert("Style එකක් තෝරන්න");
+        const matches = db.stock.filter(s => s.style.toLowerCase() === style.toLowerCase());
+        if (!matches.length) return alert("Style එක Stock chart එකේ හමු වුණේ නැහැ");
+        matches.forEach(row => { row.priceIn = price; });
+        $("stPriceIn").value = "";
+        saveDB(); toast("Saved");
+      });
+    }
+    function lockStockChart() { stockUnlocked = false; $("stockOwnerBar").style.display = "none"; $("availStockCard").style.display = "none"; renderStock(); }
+    function editOpenStock(id) {
+      askAuth("owner", () => {
+        const row = db.stock.find(s => s.id === id); if (!row) return;
+        const q = prompt("New Open Stock Qty:", row.qty);
+        if (q !== null) { row.qty = +q || 0; saveDB(); toast("Updated"); }
+      });
+    }
+    function printStock30() { capturePrintContext(); document.body.classList.add("print-stock-only"); $("printBar").style.display = "flex"; window.print(); }
+    function renderStock() {
+      let totalProd = 0;
+      const rows = db.stock.map(s => {
+        const prod = (s.qty || 0) * (s.priceIn || 0);
+        totalProd += prod;
+        const st = s.qty <= 0 ? "Out Stock" : (s.source === "OPEN" ? "Open" : "In");
+        const priceTxt = stockUnlocked ? (s.priceIn || 0).toFixed(2) : "🔒";
+        const prodTxt = stockUnlocked ? prod.toFixed(2) : "🔒";
+        return `<tr><td>${s.style}</td><td>${s.date}</td><td>${s.qty}</td><td>${priceTxt}</td><td>${prodTxt}</td><td>${st}</td><td>${s.source === "OPEN" ? `<button class="btn secondary" type="button" onclick="editOpenStock(${s.id})">Edit</button>` : "-"}</td></tr>`;
+      });
+      const pages = [];
+      for (let i = 0; i < rows.length; i += 30) {
+        const chunk = rows.slice(i, i + 30).join("");
+        pages.push(`<div class="${i + 30 < rows.length ? "print-page-break" : ""}"><div style="font-weight:700;color:var(--pink-dark);margin-top:8px;">Page ${Math.floor(i/30)+1}</div><table><thead><tr><th>Style No</th><th>In Date</th><th>Qty</th><th>Price In</th><th>Production Value</th><th>Stock Status</th><th>Action</th></tr></thead><tbody>${chunk}</tbody></table></div>`);
+      }
+      $("stockPrintPages").innerHTML = pages.join("") || `<table><tbody><tr><td colspan="7">No stock entries</td></tr></tbody></table>`;
+      $("stTotalVal").textContent = `Total Production Value: ${stockUnlocked ? totalProd.toFixed(2) : "🔒"}`;
+      renderPriceInDropdown();
+    }
+
+    // 5. CREATE BILL — SERVICE BILL (EDITABLE MULTI-DIGIT RATE)
+    function loadSrvBill() {
+      const line = $("srvLineSel").value, from = $("srvFrom").value, to = $("srvTo").value;
+      const cust = db.customers.find(c => c.code === line || c.name === line);
+      $("srvLineMeta").textContent = cust ? `Address: ${cust.addr || "-"} | Contact: ${cust.phone || "-"}` : "";
+      const gps = db.gatePasses.filter(g => (!line || g.line === line) && (!from || g.date >= from) && (!to || g.date <= to));
+      let notes = [];
+      currentSrvRates = {};
+      $("tblSrv").querySelector("tbody").innerHTML = gps.map(g => {
+        const ins = db.inRecords.filter(r => r.gpNo === g.gpNo && r.style === g.style);
+        const inQty = ins.reduce((s, x) => s + (+x.qty || 0), 0);
+        ins.forEach(x => { if (x.rem) notes.push(`${x.gpNo} / ${x.style}: ${x.rem}`); });
+        const rate = +g.price || 0;
+        currentSrvRates[g.id] = { rate, inQty };
+        const val = inQty * rate;
+        const lastIn = ins[ins.length - 1];
+        return `<tr>
+          <td>${g.style}</td>
+          <td>${g.date}</td>
+          <td>${g.qty}</td>
+          <td>${lastIn ? lastIn.date : "-"}</td>
+          <td>${inQty}</td>
+          <td><input class="srv-rate-inp" type="number" step="0.01" min="0" value="${rate}" style="width:95px;padding:4px 6px;" oninput="onSrvRateChange(${g.id}, ${inQty}, this.value)" /></td>
+          <td id="srvVal_${g.id}">${val.toFixed(2)}</td>
+        </tr>`;
+      }).join("");
+      $("srvNotes").textContent = "In Recording Remarks: " + (notes.length ? notes.join(" | ") : "None");
+      recalcSrvBillTotals();
+    }
+    function onSrvRateChange(gpId, inQty, rawVal) {
+      const rate = parseFloat(rawVal) || 0;
+      currentSrvRates[gpId] = { rate, inQty };
+      const valEl = $("srvVal_" + gpId);
+      if (valEl) valEl.textContent = (inQty * rate).toFixed(2);
+      const gp = db.gatePasses.find(g => g.id === gpId);
+      if (gp) gp.price = rate;
+      recalcSrvBillTotals();
+    }
+    function recalcSrvBillTotals() {
+      let sum = 0;
+      Object.values(currentSrvRates).forEach(x => { sum += (x.inQty || 0) * (x.rate || 0); });
+      const ded = +$("srvDed").value || 0, adv = +$("srvAdv").value || 0, oth = +$("srvOth").value || 0;
+      const due = sum - ded - adv - oth;
+      $("srvDue").textContent = `Total Due: ${due.toFixed(2)} (Gross: ${sum.toFixed(2)})`;
+    }
+    function saveSrvBill() {
+      runOnce("saveSrv", () => {
+        const txt = $("srvDue").textContent;
+        const due = parseFloat((txt.split("(")[0] || txt).replace(/[^0-9.-]/g, "")) || 0;
+        db.srvBills.push({ id: Date.now(), date: today(), line: $("srvLineSel").value || "-", due, remarks: $("srvRemarks").value.trim() });
+        $("srvRemarks").value = "";
+        saveDB(); toast("Saved");
+      });
+    }
+    function deleteSrvBill(id) { askPin(() => { db.srvBills = db.srvBills.filter(b => b.id !== id); saveDB(); toast("Deleted"); }); }
+
+    function addSaleLine() { if (saleLines.length >= 20) return alert("Max 20 styles"); saleLines.push({ style: "", qty: 1, price: 0 }); renderSaleLines(); }
+    function onSaleStylePick(i, style) {
+      saleLines[i].style = style;
+      const st = db.stock.find(s => s.style === style);
+      if (st && st.priceIn) saleLines[i].price = st.priceIn;
+      renderSaleLines();
+    }
+    function updateSaleLineRow(i) {
+      const val = (saleLines[i].qty || 0) * (saleLines[i].price || 0);
+      const vEl = $("saleVal_" + i);
+      if (vEl) vEl.value = val.toFixed(2);
+      calcSale();
+    }
+    function renderSaleLines() {
+      $("saleLines").innerHTML = saleLines.map((l, i) => {
+        const val = (l.qty || 0) * (l.price || 0);
+        const availMap = {};
+        db.stock.forEach(s => { availMap[s.style] = (availMap[s.style] || 0) + (+s.qty || 0); });
+        const allStyles = new Set(db.stock.filter(s => s.qty > 0).map(s => s.style));
+        if (l.style) allStyles.add(l.style);
+        const selOpts = [...allStyles].map(stName => {
+          const av = availMap[stName] ?? 0;
+          const isSel = l.style === stName ? "selected" : "";
+          return `<option value="${stName}" ${isSel}>${stName} (Avail: ${av})</option>`;
+        }).join("");
+        return `<div class="sale-line">
+          <select class="sale-style-select" onchange="onSaleStylePick(${i},this.value)"><option value="">-- Style --</option>${selOpts}</select>
+          <span class="sale-style-print">${l.style || "-"}</span>
+          <input type="number" min="1" value="${l.qty}" oninput="saleLines[${i}].qty=+this.value||0;updateSaleLineRow(${i})" />
+          <input type="number" step="0.01" placeholder="Price In" value="${l.price}" oninput="saleLines[${i}].price=+this.value||0;updateSaleLineRow(${i})" />
+          <input id="saleVal_${i}" readonly value="${val.toFixed(2)}" title="Value" />
+          <button class="btn secondary sale-chart-section" type="button" onclick="saleLines.splice(${i},1);renderSaleLines()">X</button>
+        </div>`;
+      }).join("");
+      calcSale();
+    }
+    function sendSalePDFWithWA() {
+      const inv = $("saleInv").value;
+      const linesTxt = saleLines.filter(l => l.style).map(l => `${l.style} | Qty: ${l.qty} x ${Number(l.price || 0).toFixed(2)} = ${(l.qty * l.price).toFixed(2)}`).join("\n");
+      sendPDFWithWA("SALE", `Invoice #${inv}\n${linesTxt}\n${$("saleTotalOut").textContent} | ${$("saleAfterCashOut").textContent}`);
+    }
+    function calcSale() {
+      const total = saleLines.reduce((s, l) => s + (l.qty || 0) * (l.price || 0), 0);
+      const cash = +$("saleCash").value || 0;
+      const curBal = custCurrentBal($("saleCustSel").value);
+      const afterCash = total - cash;
+      $("saleTotalOut").textContent = `Bill Total: ${total.toFixed(2)}`;
+      $("saleAfterCashOut").textContent = `After Cash: ${afterCash.toFixed(2)}`;
+      $("saleCurrBalOut").textContent = `Current Balance: ${fmtSigned(curBal)}`;
+    }
+    function updateSaleBalView() { calcSale(); }
+    function saveSaleBill() {
+      runOnce("saveSale", () => {
+        const inv = String(db.seq.inv++).padStart(4, "0");
+        const total = saleLines.reduce((s, l) => s + (l.qty || 0) * (l.price || 0), 0);
+        const cash = +$("saleCash").value || 0;
+        const cust = $("saleCustSel").value || "-";
+        const totalDue = custCurrentBal(cust) + (total - cash);
+        const cleanLines = saleLines.filter(l => l.style).map(l => ({ style: l.style, qty: +l.qty || 0, price: +l.price || 0 }));
+        cleanLines.forEach(l => {
+          let need = l.qty;
+          for (const s of db.stock) {
+            if (s.style === l.style && s.qty > 0 && need > 0) { const take = Math.min(s.qty, need); s.qty -= take; need -= take; }
+          }
+        });
+        db.sales.push({ id: Date.now(), inv, date: $("saleDate").value || today(), cust, total, cash, totalDue, lines: cleanLines });
+        saleLines = [{ style: "", qty: 1, price: 0 }]; $("saleCash").value = 0; loadedSaleInv = null;
+        document.body.classList.remove("sale-loaded-only");
+        saveDB(); toast("Saved");
+      });
+    }
+    function deleteSaleBill(inv) {
+      askPin(() => {
+        db.sales = db.sales.filter(s => s.inv !== inv);
+        if (loadedSaleInv === inv) { loadedSaleInv = null; document.body.classList.remove("sale-loaded-only"); }
+        saveDB(); toast("Deleted");
+      });
+    }
+    function loadSaleBillByInv(inv) {
+      const s = db.sales.find(x => x.inv === inv);
+      if (!s) return alert("Invoice හමු වුණේ නැහැ");
+      loadedSaleInv = s.inv;
+      openTab("t5", true);
+      showSub("bill", "sale", document.querySelectorAll("#t5 .subtabs button")[1]);
+      $("saleCustSel").value = s.cust; $("saleInv").value = s.inv; $("saleDate").value = s.date; $("saleCash").value = s.cash || 0;
+      saleLines = (s.lines && s.lines.length) ? s.lines.map(l => ({ style: l.style || "", qty: +l.qty || 0, price: +l.price || 0 })) : [{ style: "", qty: 1, price: 0 }];
+      renderSaleLines();
+      $("saleLoadedText").textContent = `Loaded Invoice #${s.inv} — ${s.cust}`;
+      $("saleLoadedBanner").style.display = "flex";
+      document.body.classList.add("sale-loaded-only");
+    }
+    function backToSavedSaleReport() {
+      loadedSaleInv = null; document.body.classList.remove("sale-loaded-only"); $("saleLoadedBanner").style.display = "none";
+      openTab("t6", false); $("repType").value = "savedSale"; renderReports();
+    }
+
+    function onRetStyleChange() {
+      const style = $("retStyleSel").value;
+      let price = 0;
+      for (const s of db.sales) { const hit = (s.lines || []).find(l => l.style === style); if (hit) { price = hit.price || 0; break; } }
+      if (!price) { const st = db.stock.find(x => x.style === style); price = st ? (st.priceIn || 0) : 0; }
+      $("retPrice").value = price; calcRetVal();
+    }
+    function calcRetVal() { $("retVal").value = ((+$("retPrice").value || 0) * (+$("retQty").value || 0)).toFixed(2); }
+    function saveInReturn() {
+      runOnce("saveRet", () => {
+        const style = $("retStyleSel").value, qty = +$("retQty").value || 0, price = +$("retPrice").value || 0, val = qty * price;
+        if (!style || qty <= 0) return alert("Style & Qty අවශ්‍යයි");
+        db.inReturns.push({ id: Date.now(), date: $("retDate").value || today(), style, price, qty, val, cust: $("saleCustSel").value });
+        const st = db.stock.find(s => s.style === style);
+        if (st) st.qty += qty; else db.stock.push({ id: Date.now(), style, date: today(), qty, priceIn: price, source: "IN" });
+        saveDB(); toast("Saved");
+      });
+    }
+
+    function onInPayCustChange() { $("inPayDue").value = fmtSigned(custCurrentBal($("inPayCustSel").value)); }
+    function toggleInPayChq() { $("inPayChqWrap").style.display = $("inPayType").value === "Cheque" ? "block" : "none"; renderInPayChq(); }
+    function addInPayChq() { if (inPayCheques.length >= 20) return alert("Max 20 cheques"); inPayCheques.push({ no: "", amt: 0 }); renderInPayChq(); }
+    function renderInPayChq() {
+      $("inPayChqRows").innerHTML = inPayCheques.map((c, i) => `<div style="display:flex;gap:6px;"><input placeholder="CHQ #${i+1}" value="${c.no || ""}" oninput="inPayCheques[${i}].no=this.value"/><input type="number" placeholder="Amt" value="${c.amt || ""}" oninput="inPayCheques[${i}].amt=+this.value||0"/></div>`).join("");
+    }
+    function saveInPay() {
+      runOnce("saveInPay", () => {
+        const cust = $("inPayCustSel").value; if (!cust) return alert("Sale Customer තෝරන්න");
+        const validCheques = $("inPayType").value === "Cheque" ? inPayCheques.filter(c => (c.no && c.no.trim()) || (+c.amt || 0) > 0) : [];
+        const chq = validCheques.reduce((s, x) => s + (+x.amt || 0), 0);
+        const cash = +$("inPayCash").value || 0;
+        const total = cash + chq;
+        if (total <= 0) return alert("Cash හෝ Cheque මුදලක් ඇතුළත් කරන්න");
+        const slipNo = "IN-PAY-" + String(db.seq.inPay++).padStart(4, "0");
+        const balBefore = custCurrentBal(cust);
+        db.inPayments.push({
+          id: Date.now(), slipNo, date: $("inPayDate").value || today(), cust, cash, chq, total,
+          balBefore, balAfter: balBefore - total,
+          cheques: validCheques.map(c => ({ no: c.no || "", amt: +c.amt || 0 }))
+        });
+        $("inPayCash").value = 0; inPayCheques = [{ no: "", amt: 0 }];
+        saveDB(); toast(`Saved ${slipNo}`);
+      });
+    }
+    function deleteInPayById(id) { askPin(() => { db.inPayments = db.inPayments.filter(p => p.id !== id); saveDB(); toast("Deleted"); }); }
+    function getCheckedInPayments() {
+      const ids = [...document.querySelectorAll(".inPayTick:checked")].map(x => Number(x.value));
+      return db.inPayments.filter(p => ids.includes(p.id));
+    }
+    function buildInPayPrintHTML(rows) {
+      const logoHtml = db.brand.logo ? `<img src="${db.brand.logo}" style="max-height:54px;object-fit:contain;" />` : "";
+      return rows.map((p, idx) => {
+        const chqRows = (p.cheques && p.cheques.length)
+          ? p.cheques.map((c, i) => `<tr><td>${i + 1}</td><td>${c.no || "-"}</td><td>${Number(c.amt || 0).toFixed(2)}</td></tr>`).join("")
+          : `<tr><td colspan="3">No cheques</td></tr>`;
+        return `<div class="${idx < rows.length - 1 ? "print-page-break" : ""}">
+          <div class="letterhead">${logoHtml}<div><strong>${db.brand.addr || ""}</strong><div>${db.brand.phone || ""}</div></div></div>
+          <h3>In Payment Slip — ${p.slipNo || ("ID-" + p.id)}</h3>
+          <table><tbody>
+            <tr><th>Slip No</th><td>${p.slipNo || ("ID-" + p.id)}</td><th>Date</th><td>${p.date}</td></tr>
+            <tr><th>Customer</th><td>${p.cust}</td><th>Cash Paid</th><td>${Number(p.cash || 0).toFixed(2)}</td></tr>
+            <tr><th>Cheque Paid</th><td>${Number(p.chq || 0).toFixed(2)}</td><th>Total Paid</th><td><strong>${Number(p.total || 0).toFixed(2)}</strong></td></tr>
+            <tr><th>Balance Before</th><td>${fmtSigned(p.balBefore ?? 0)}</td><th>Balance After</th><td>${fmtSigned(p.balAfter ?? 0)}</td></tr>
+          </tbody></table>
+          <h3 style="margin-top:12px;">Cheque Details</h3>
+          <table><thead><tr><th>#</th><th>Cheque No</th><th>Amount</th></tr></thead><tbody>${chqRows}</tbody></table>
+          <div class="bill-footer">Thank you for doing business with us</div>
+        </div>`;
+      }).join("");
+    }
+    function printSelectedInPaySlip() {
+      const rows = getCheckedInPayments();
+      if (!rows.length) return alert("Saved In Payments Chart එකෙන් Slip Number එකක් tick කරන්න");
+      capturePrintContext();
+      $("gpPrintSheet").innerHTML = buildInPayPrintHTML(rows);
+      $("gpPrintSheet").style.display = "block";
+      document.body.classList.add("print-gp-only");
+      $("printBar").style.display = "flex";
+      window.print();
+    }
+    function saveSelectedInPayAsFile() {
+      const rows = getCheckedInPayments();
+      if (!rows.length) return alert("Saved In Payments Chart එකෙන් Slip Number එකක් tick කරන්න");
+      downloadHTMLDoc("In Payment Slip", buildInPayPrintHTML(rows), "Sanuge-InPay");
+    }
+    function sendSelectedInPaySlip() {
+      const rows = getCheckedInPayments();
+      if (!rows.length) return alert("Saved In Payments Chart එකෙන් Slip Number එකක් tick කරන්න");
+      printSelectedInPaySlip();
+      const txt = rows.map(p => {
+        const chqTxt = (p.cheques && p.cheques.length) ? p.cheques.map(c => `${c.no || "-"}: ${Number(c.amt || 0).toFixed(2)}`).join(", ") : "None";
+        return `Sanuge Fashion In Payment Slip\nSlip No: ${p.slipNo || ("ID-" + p.id)}\nDate: ${p.date} | Customer: ${p.cust}\nCash: ${Number(p.cash || 0).toFixed(2)} | Cheque: ${Number(p.chq || 0).toFixed(2)}\nTotal Paid: ${Number(p.total || 0).toFixed(2)}\nCheques: ${chqTxt}`;
+      }).join("\n---\n");
+      window.open(`https://wa.me/?text=${encodeURIComponent(txt)}`, "_blank");
+    }
+
+    // 6. REPORTS
+    function lockReports() {
+      db.auth.ownerUnlocked = false;
+      try { localStorage.setItem(KEY, JSON.stringify(db)); } catch {}
+      openTab("t1", false);
+      toast("Reports Locked");
+    }
+    function renderReports() {
+      const t = $("repType").value, from = $("repFrom").value, to = $("repTo").value;
+      const inRange = d => (!from || d >= from) && (!to || d <= to);
+      const thead = $("tblRep").querySelector("thead"), tbody = $("tblRep").querySelector("tbody");
+      let total = 0;
+      if (t === "cut") {
+        thead.innerHTML = "<tr><th>Date</th><th>Style</th><th>Ratio</th><th>User</th><th>Cutter</th><th>Marker</th><th>Qty (pcs)</th></tr>";
+        const rows = db.cuts.filter(r => inRange(r.date)).slice(0, 40);
+        rows.forEach(r => total += +r.qty || 0);
+        tbody.innerHTML = rows.map(r => `<tr><td>${r.date}</td><td>${r.style}</td><td>${r.ratio || "-"}</td><td>${r.user}</td><td>${r.cutter}</td><td>${r.marker}</td><td>${r.qty} pcs</td></tr>`).join("");
+        $("repTotal").textContent = `Total: ${total} pcs`;
+      } else if (t === "fabAvail") {
+        thead.innerHTML = "<tr><th>Fabric</th><th>Unit</th><th>Added Qty</th><th>Returned Qty</th><th>Used Qty</th><th>Available Qty</th></tr>";
+        const map = {};
+        db.fabrics.forEach(f => { if (!f.name) return; map[f.name] = map[f.name] || { unit: f.unit, added: 0, ret: 0, used: 0 }; map[f.name].added += +f.qty || 0; });
+        db.fabReturns.forEach(r => { if (!r.name) return; map[r.name] = map[r.name] || { unit: r.unit || "Yard", added: 0, ret: 0, used: 0 }; map[r.name].ret += +r.qty || 0; });
+        db.cuts.forEach(c => { if (!c.fab) return; map[c.fab] = map[c.fab] || { unit: "Yard", added: 0, ret: 0, used: 0 }; map[c.fab].used += +c.useFab || 0; });
+        tbody.innerHTML = Object.entries(map).map(([k, v]) => {
+          const av = Math.max(0, v.added - v.ret - v.used); total += av;
+          return `<tr><td>${k}</td><td>${v.unit}</td><td>${v.added.toFixed(2)}</td><td>${v.ret.toFixed(2)}</td><td>${v.used.toFixed(2)}</td><td>${av.toFixed(2)}</td></tr>`;
+        }).join("");
+      } else if (t === "line") {
+        thead.innerHTML = "<tr><th>Name</th><th>Style</th><th>Qty</th><th>Status</th></tr>";
+        const rows = db.gatePasses.filter(g => inRange(g.date)).slice(0, 40);
+        rows.forEach(g => total += g.qty);
+        tbody.innerHTML = rows.map(g => {
+          const inQ = db.inRecords.filter(r => r.gpNo === g.gpNo).reduce((s, x) => s + x.qty, 0);
+          return `<tr><td>${g.line}</td><td>${g.style}</td><td>${g.qty}</td><td>${inQ === 0 ? "Line" : (inQ < g.qty ? "Incomplete" : "Completed")}</td></tr>`;
+        }).join("");
+      } else if (t === "srv") {
+        thead.innerHTML = "<tr><th>Service Line</th><th>Bills</th><th>Total Due</th></tr>";
+        const map = {};
+        db.srvBills.filter(b => inRange(b.date)).forEach(b => { map[b.line] = map[b.line] || { c: 0, v: 0 }; map[b.line].c++; map[b.line].v += b.due; total += b.due; });
+        tbody.innerHTML = Object.entries(map).map(([k, v]) => `<tr><td>${k}</td><td>${v.c}</td><td>${v.v.toFixed(2)}</td></tr>`).join("");
+      } else if (t === "sew") {
+        thead.innerHTML = "<tr><th>Line Name</th><th>Line In Date (GP Date)</th><th>Style No</th><th>GP Qty (pcs)</th><th>In Qty (pcs)</th><th>Status</th></tr>";
+        const sewCodes = new Set(db.customers.filter(c => c.cats.includes("SEW")).map(c => c.code));
+        const rows = db.gatePasses.filter(g => sewCodes.has(g.line) && inRange(g.date)).slice(0, 40);
+        let gpTotal = 0, inTotal = 0;
+        tbody.innerHTML = rows.map(g => {
+          const gpQty = +g.qty || 0;
+          const inQty = db.inRecords.filter(r => r.gpNo === g.gpNo && r.style === g.style && inRange(r.date)).reduce((s, x) => s + (+x.qty || 0), 0);
+          gpTotal += gpQty; inTotal += inQty;
+          const status = inQty === 0 ? "Line" : (inQty < gpQty ? "Incomplete" : "In");
+          return `<tr><td>${g.line}</td><td>${g.date}</td><td>${g.style}</td><td>${gpQty} pcs</td><td>${inQty} pcs</td><td>${status}</td></tr>`;
+        }).join("");
+        $("repTotal").textContent = `Total: GP ${gpTotal} pcs | In ${inTotal} pcs`;
+      } else if (t === "sale") {
+        thead.innerHTML = "<tr><th>Inv</th><th>Date</th><th>Customer</th><th>Total</th></tr>";
+        const rows = db.sales.filter(s => inRange(s.date)).slice(0, 40);
+        rows.forEach(s => total += s.total);
+        tbody.innerHTML = rows.map(s => `<tr><td>${s.inv}</td><td>${s.date}</td><td>${s.cust}</td><td>${s.total.toFixed(2)}</td></tr>`).join("");
+      } else if (t === "savedSale") {
+        thead.innerHTML = "<tr><th>#</th><th>Invoice No</th><th>Customer Name</th><th>Date</th><th>Styles</th><th>Bill Total</th><th>Action</th></tr>";
+        const rows = db.sales.filter(s => inRange(s.date)).slice(0, 40);
+        rows.forEach(s => total += s.total);
+        tbody.innerHTML = rows.map((s, i) => {
+          const stList = (s.lines || []).map(l => l.style).filter(Boolean).join(", ") || "-";
+          return `<tr>
+            <td>${i + 1}</td>
+            <td><button class="inv-link" type="button" onclick="loadSaleBillByInv('${s.inv}')">${s.inv}</button></td>
+            <td>${s.cust}</td><td>${s.date}</td><td>${stList}</td>
+            <td>${Number(s.total || 0).toFixed(2)}</td>
+            <td><button class="btn secondary" type="button" onclick="loadSaleBillByInv('${s.inv}')">Load</button></td>
+          </tr>`;
+        }).join("");
+      } else {
+        thead.innerHTML = "<tr><th>Slip No</th><th>Date</th><th>Customer</th><th>Cash</th><th>Cheque</th><th>Total</th></tr>";
+        const rows = db.inPayments.filter(p => inRange(p.date)).slice(0, 40);
+        rows.forEach(p => total += p.total);
+        tbody.innerHTML = rows.map(p => `<tr><td>${p.slipNo || "-"}</td><td>${p.date}</td><td>${p.cust}</td><td>${Number(p.cash || 0).toFixed(2)}</td><td>${Number(p.chq || 0).toFixed(2)}</td><td>${Number(p.total || 0).toFixed(2)}</td></tr>`).join("");
+      }
+      if (t !== "cut" && t !== "sew") $("repTotal").textContent = `Total: ${total.toFixed(2)}`;
+    }
+
+    // 7. SETTINGS, BACKUP & ERASE
+    function saveBranding() { db.brand.addr = $("setAddr").value; db.brand.phone = $("setPhone").value; db.brand.color = $("setColor").value; saveDB(); toast("Saved"); }
+    function onLogoUpload(e) { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { db.brand.logo = r.result; saveDB(); toast("Logo Saved"); }; r.readAsDataURL(f); }
+    function savePin() {
+      if (db.auth.pin && $("pinOld").value && $("pinOld").value !== db.auth.pin && $("pinOld").value !== RECOVERY_PIN) return alert("Current PIN වැරදියි");
+      if (!/^\d{4}$/.test($("pinNew").value) || $("pinNew").value !== $("pinRe").value) return alert("4-digit PIN match වෙන්න ඕන");
+      db.auth.pin = $("pinNew").value; $("pinOld").value = $("pinNew").value = $("pinRe").value = ""; saveDB(); toast("PIN Saved");
+    }
+    function saveOwnerPass() {
+      if ($("ownOld").value && $("ownOld").value !== db.auth.owner && $("ownOld").value !== RECOVERY_OWNER) return alert("Current Owner Pass වැරදියි");
+      if (!/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8}$/.test($("ownNew").value) || $("ownNew").value !== $("ownRe").value) return alert("8 chars (A, a, 0) match වෙන්න ඕන");
+      db.auth.owner = $("ownNew").value; $("ownOld").value = $("ownNew").value = $("ownRe").value = ""; saveDB(); toast("Owner Password Saved");
+    }
+    function eraseAllEnteredData() {
+      askAuth("owner", () => {
+        if (!confirm("දැනට enter කරලා තියෙන සියලුම data (Customers, Fabric, Cutting, Stock, Bills, Slips) සම්පූර්ණයෙන්ම මකන්නද? Brand & Password settings මැකෙන්නේ නැහැ.")) return;
+        const typed = prompt("තහවුරු කිරීමට ERASE කියලා type කරන්න:");
+        if (typed !== "ERASE") return alert("Erase cancel වුණා.");
+        const keepBrand = Object.assign({}, db.brand || {});
+        const keepAuth = { pin: (db.auth && db.auth.pin) || "1234", owner: (db.auth && db.auth.owner) || "1234abcd", ownerUnlocked: false };
+        db = Object.assign(initDB(), { brand: keepBrand, auth: keepAuth, seq: { cut: 1, gp: 1, ret: 1, inv: 1, fabPay: 1, inPay: 1 } });
+        expandedCust = {}; loadedSaleInv = null; editingGpId = null; stockUnlocked = false;
+        fabCheques = [{ no: "", amt: 0 }]; inPayCheques = [{ no: "", amt: 0 }]; saleLines = [{ style: "", qty: 1, price: 0 }];
+        document.body.classList.remove("sale-loaded-only");
+        saveDB();
+        toast("Entered Data Erased");
+      });
+    }
+    function exportBackup() {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(db, null, 2)], { type: "application/json" }));
+      a.download = `sanuge-pos-${today()}.json`; a.click();
+    }
+    function importBackup(e) {
+      const f = e.target.files[0]; if (!f) return;
+      const r = new FileReader(); r.onload = () => { db = Object.assign(initDB(), JSON.parse(r.result)); saveDB(); toast("Imported"); }; r.readAsText(f);
+    }
+
+    function renderAll() {
+      document.documentElement.style.setProperty("--pink", db.brand.color || "#c2185b");
+      $("headerMeta").textContent = `${db.brand.addr || "Address pending"} | ${db.brand.phone || "Contact pending"}`;
+      $("slipAddr").textContent = $("billAddr").textContent = db.brand.addr || "Address pending";
+      $("slipPhone").textContent = $("billPhone").textContent = db.brand.phone || "Contact pending";
+      document.querySelectorAll(".brand-logo").forEach(img => {
+        if (db.brand.logo) { img.src = db.brand.logo; img.style.display = "block"; } else { img.style.display = "none"; }
+      });
+      if (!loadedSaleInv) { $("saleInv").value = String(db.seq.inv).padStart(4, "0"); $("saleLoadedBanner").style.display = "none"; }
+      if ($("pSlipNo")) $("pSlipNo").value = "FAB-PAY-" + String(db.seq.fabPay).padStart(4, "0");
+      if ($("inPaySlipNo")) $("inPaySlipNo").value = "IN-PAY-" + String(db.seq.inPay).padStart(4, "0");
+      if ($("pDate") && !$("pDate").value) $("pDate").value = today();
+      if ($("inPayDate") && !$("inPayDate").value) $("inPayDate").value = today();
+
+      const fabDual = db.customers.filter(c => c.cats.includes("FAB") && c.cats.includes("SC"));
+      $("fSupSel").innerHTML = `<option value="">-- Select (FAB+SC) --</option>` + fabDual.map(c => `<option value="${c.name}">${c.code}</option>`).join("");
+      const fabPaySups = db.customers.filter(c => c.cats.includes("FAB"));
+      $("pSupSel").innerHTML = $("rSupSel").innerHTML = `<option value="">-- Select --</option>` + fabPaySups.map(c => `<option value="${c.name}">${c.code}</option>`).join("");
+
+      const fabNames = [...new Set(db.fabrics.map(f => f.name).filter(Boolean))];
+      $("dlFab").innerHTML = fabNames.map(n => `<option value="${n}">`).join("");
+      $("cutFabSel").innerHTML = `<option value="">-- Fabric --</option>` + fabNames.map(n => `<option value="${n}">${n}</option>`).join("");
+      $("rFabSel").innerHTML = `<option value="">-- Stock Fabric --</option>` + fabNames.map(n => `<option value="${n}">${n}</option>`).join("");
+
+      const lines = db.customers.filter(c => c.cats.some(k => ["SEW","SER","PACK"].includes(k)));
+      const lineOpts = `<option value="">-- Line --</option>` + lines.map(c => `<option value="${c.code}">${c.code}</option>`).join("");
+      $("gpLineSel").innerHTML = $("srvLineSel").innerHTML = lineOpts;
+
+      const scs = db.customers.filter(c => c.cats.includes("SC"));
+      $("saleCustSel").innerHTML = $("inPayCustSel").innerHTML = `<option value="">-- Customer --</option>` + scs.map(c => `<option value="${c.code}">${c.code}</option>`).join("");
+
+      const gpOpts = gpStyleOptions();
+      $("gpStyleSel").innerHTML = `<option value="">-- Available Style --</option>` + gpOpts.map(o => `<option value="${o.val}">${o.label}</option>`).join("");
+      $("inStyleGpSel").innerHTML = `<option value="">-- Style + GP --</option>` + db.gatePasses.map(g => `<option value="${g.style}||${g.gpNo}">${g.style} — ${g.gpNo}</option>`).join("");
+
+      const saleStyles = [...new Set(db.sales.flatMap(s => (s.lines || []).map(l => l.style).filter(Boolean)))];
+      $("retStyleSel").innerHTML = `<option value="">-- Sale Style --</option>` + saleStyles.map(st => `<option value="${st}">${st}</option>`).join("");
+
+      renderCustomers();
+      $("tblFabStock").querySelector("tbody").innerHTML = db.fabrics.map(f => `<tr><td>${f.date}</td><td>${f.sup}</td><td>${f.name}</td><td>${Number(f.qty || 0).toFixed(2)}</td><td>${f.unit}</td><td>${f.price}</td><td><button class="btn secondary" type="button" onclick="deleteFabRow(${f.id})">Del</button></td></tr>`).join("");
+      $("tblFabSlips").querySelector("tbody").innerHTML = db.fabSlips.map(s => `<tr>
+        <td><input type="checkbox" class="fabSlipTick" value="${s.id}" /></td>
+        <td>${s.slipNo || ("ID-" + s.id)}</td><td>${s.date}</td><td>${s.sup}</td>
+        <td>${Number(s.cash || 0).toFixed(2)}</td><td>${Number(s.chq || 0).toFixed(2)}</td><td>${Number(s.total || 0).toFixed(2)}</td>
+        <td><button class="btn secondary" type="button" onclick="deleteFabSlipById(${s.id})">Del</button></td>
+      </tr>`).join("");
+      $("tblFabRet").querySelector("tbody").innerHTML = db.fabReturns.map(r => `<tr><td class="hide-on-print"><input type="checkbox" class="retTick" value="${r.id}" /></td><td>${r.retNo}</td><td>${r.date}</td><td>${r.sup}</td><td>${r.name}</td><td>${r.qty}</td><td>${r.unit || "-"}</td><td>${Number(r.val || 0).toFixed(2)}</td></tr>`).join("");
+      $("tblCuts").querySelector("tbody").innerHTML = db.cuts.map(c => `<tr><td>${c.cutNo}</td><td>${c.user}</td><td>${c.date}</td><td>${c.style}</td><td>${c.ratio || "-"}</td><td>${c.fab}</td><td>${c.cutter}</td><td>${c.marker}</td><td>${c.qty}</td><td>${c.useFab}</td><td><button class="btn secondary" type="button" onclick="deleteCutRow(${c.id})">Del</button></td></tr>`).join("");
+      $("tblGP").querySelector("tbody").innerHTML = db.gatePasses.map(g => `<tr><td class="hide-on-print"><input type="checkbox" class="gpTick" value="${g.id}" /></td><td>${g.gpNo}</td><td>${g.date}</td><td>${g.user}</td><td>${g.line}</td><td>${g.style}</td><td>${g.size}</td><td>${g.qty}</td><td>${g.price}</td><td>${g.rem}</td><td class="hide-on-print"><button class="btn secondary" type="button" onclick="editGPRow(${g.id})">Edit</button> <button class="btn secondary" type="button" onclick="deleteGPRow(${g.id})">Del</button></td></tr>`).join("");
+      $("tblIn").querySelector("tbody").innerHTML = db.inRecords.map(r => `<tr><td>${r.date}</td><td>${r.gpNo}</td><td>${r.style}</td><td>${r.line}</td><td>${r.qty}</td><td>${r.rem}</td><td><button class="btn secondary" type="button" onclick="askPin(()=>{db.inRecords=db.inRecords.filter(x=>x.id!==${r.id});saveDB();})">Del</button></td></tr>`).join("");
+      $("tblInRet").querySelector("tbody").innerHTML = db.inReturns.map(r => `<tr><td>${r.date}</td><td>${r.style}</td><td>${r.price}</td><td>${r.qty}</td><td>${r.val}</td></tr>`).join("");
+      $("tblInPayments").querySelector("tbody").innerHTML = db.inPayments.map((p, idx) => `<tr>
+        <td><input type="checkbox" class="inPayTick" value="${p.id || idx}" /></td>
+        <td>${p.slipNo || ("ID-" + (p.id || idx + 1))}</td><td>${p.date}</td><td>${p.cust}</td>
+        <td>${Number(p.cash || 0).toFixed(2)}</td><td>${Number(p.chq || 0).toFixed(2)}</td><td>${Number(p.total || 0).toFixed(2)}</td>
+        <td><button class="btn secondary" type="button" onclick="deleteInPayById(${p.id})">Del</button></td>
+      </tr>`).join("");
+
+      $("tblSavedSrvBills").querySelector("tbody").innerHTML = db.srvBills.map((b, i) => `<tr>
+        <td>${i + 1}</td><td>${b.date}</td><td>${b.line}</td><td>${Number(b.due || 0).toFixed(2)}</td><td>${b.remarks || "-"}</td>
+        <td><button class="btn secondary" type="button" onclick="deleteSrvBill(${b.id})">Delete</button></td>
+      </tr>`).join("");
+
+      $("tblSavedSaleBills").querySelector("tbody").innerHTML = db.sales.map((s, i) => `<tr>
+        <td>${i + 1}</td>
+        <td><button class="inv-link" type="button" onclick="loadSaleBillByInv('${s.inv}')">${s.inv}</button></td>
+        <td>${s.date}</td><td>${s.cust}</td>
+        <td>${Number(s.total || 0).toFixed(2)}</td>
+        <td>${fmtSigned(s.totalDue ?? s.total)}</td>
+        <td><button class="btn secondary" type="button" onclick="deleteSaleBill('${s.inv}')">Delete</button></td>
+      </tr>`).join("");
+
+      calcMarkerUse(); renderFabChq(); renderStock(); renderSaleLines();
+      applyTabVisibility();
+    }
+
+    $("setAddr").value = db.brand.addr || ""; $("setPhone").value = db.brand.phone || ""; $("setColor").value = db.brand.color || "#c2185b";
+    renderAll();
+  </script>
+</body>
+</html>
